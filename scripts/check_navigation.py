@@ -172,6 +172,8 @@ def audit() -> list[str]:
         failures.append("Service and Outreach page title not updated")
     if '<h1 class="page-title">About Me</h1>' not in about:
         failures.append("About Me must use consistent page-title styling")
+    if "[Content coming soon]" in about or "I earned my PhD in Botany" not in about:
+        failures.append("About Me introduction missing")
     for label, content in [("homepage", homepage), ("science page", science)]:
         if "friendslakeshorepreserve.com/people--events/an-introduction" in content:
             failures.append(f"{label}: retired moss-walk hyperlink remains")
@@ -230,10 +232,16 @@ def audit() -> list[str]:
             failures.append(f"{page_name}: stylesheet cache version not updated")
     if 'theme-toggle-compact' in homepage:
         failures.append("Homepage still has a desktop header theme switch")
-    if '<h3>PB 495 — Plant Geography (Biogeography)</h3>' not in teaching:
-        failures.append("Fall 2027 Biogeography number missing")
+    if '<h3>PB 495 — Plant Geography</h3>' not in teaching or "Exploring plant biogeography" not in teaching:
+        failures.append("Fall 2027 Plant Geography title or biogeography description missing")
     if '<h3>PB 495 — Plant Symbioses</h3>' not in teaching or teaching.count("Fall 2027") < 2:
         failures.append("Fall 2027 Plant Symbioses course missing")
+    if "What I love about botany is that there are so many ways to explore it" not in homepage:
+        failures.append("Homepage teaching introduction missing")
+    if "Science communication has been something I've cared about since I was a student" not in science:
+        failures.append("Science Communication introduction missing")
+    if "I am interested in the broad diversity of plant life" not in research:
+        failures.append("Research overview introduction missing")
     if "Featured by NC State" in teaching or "Read more about my appointment in NC State's faculty introduction" not in teaching:
         failures.append("NC State faculty introduction must be an inline link, not a feature card")
 
@@ -293,17 +301,20 @@ def audit() -> list[str]:
         if selector not in theme_css:
             failures.append(f"Missing gallery/awards CSS selector {selector}")
 
-    # Service years are user-supplied; reviewing and university committee
-    # details were confirmed from the author's 2026 CV.
+    # Check current professional organization, peer-review and outreach entries.
     if "[Content coming soon]" in service:
         failures.append("Old Service and Outreach placeholder remains")
     for detail in ("Native Orchid Conference", "2025–present",
                    "Botanical Club of Wisconsin", "2024–present",
                    "Diversity, Equity, and Inclusion Committee",
-                   "graduate student–faculty liaison", "American Journal of Botany",
+                   "American Journal of Botany",
                    "Phytotaxa", "iNaturalist"):
         if detail not in service:
             failures.append(f"Service page missing: {detail}")
+    if "<h2>University and Departmental Service</h2>" in service:
+        failures.append("University and Departmental Service section should be removed")
+    if not service.count("In addition to university and departmental service,"):
+        failures.append("Service introduction should acknowledge university service")
 
 
     # Browser-sized assets are generated from the user-uploaded source. Make
