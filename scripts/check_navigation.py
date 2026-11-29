@@ -37,7 +37,7 @@ EXPECTED = [
     ("collections.html", "Collections"),
     ("gallery.html", "Gallery"),
 ]
-CONTACTS = ("mailto:bdcorder@ncsu.edu", "mailto:brandoncorder95@gmail.com")
+CONTACTS = ("mailto:bdcorder@ncsu.edu",)
 
 
 class LinkParser(HTMLParser):
@@ -90,6 +90,8 @@ def audit() -> list[str]:
         for contact in CONTACTS:
             if contact not in sidebar:
                 failures.append(f"{path}: missing contact link {contact}")
+        if "mailto:brandoncorder95@gmail.com" in sidebar:
+            failures.append(f"{path}: personal Gmail remains in sidebar")
 
         for href, label in parser.links:
             target, fragment = urldefrag(href)
@@ -111,8 +113,12 @@ def audit() -> list[str]:
 
     if 'id="publication-list"' not in research or 'assets/js/publications.js' not in research:
         failures.append("Research must contain the automatic publication list and renderer")
-    if 'research.html#publications' not in homepage:
-        failures.append("Homepage Publications must link to the Research publications anchor")
+    if 'href="research.html" class="button">My Research</a>' not in homepage:
+        failures.append("Homepage My Research button missing")
+    if research.index('id="publications"') > research.index('id="orchid-fungal-relationships"'):
+        failures.append("Publications should appear above the orchid-fungal research section")
+    if research.count('<h1 class="page-title">Publications</h1>') != 1:
+        failures.append("Publications heading tier changed")
     for label, target in [
         ("Teaching", 'href="teaching.html"'),
         ("Mentoring", 'href="teaching.html#mentoring"'),
@@ -135,8 +141,11 @@ def audit() -> list[str]:
         failures.append("Legacy awards.html redirect missing")
     if '<section id="awards">' in homepage or '<section id="service">' in homepage:
         failures.append("Homepage must not contain Awards or Service sections")
-    if "View iNaturalist" not in homepage or 'href="aboutme.html" class="button big">About Me</a>' not in homepage:
-        failures.append("Homepage missing About Me button after iNaturalist")
+    if "View iNaturalist" not in homepage or 'href="aboutme.html" class="button big">More About Me</a>' not in homepage:
+        failures.append("Homepage More About Me button missing")
+    for label in ("NC State Faculty Page", "My Research", "My Sci Com", "My Teaching", "My Mentoring"):
+        if f">{label}</a>" not in homepage:
+            failures.append(f"Homepage button label missing: {label}")
     if "www.instagram.com/brandoncorder/" not in homepage or "www.instagram.com/brandoncorder/" not in science:
         failures.append("Instagram feature missing in Science Communication")
     for file in PAGES:
@@ -221,8 +230,10 @@ def audit() -> list[str]:
             failures.append(f"{page_name}: stylesheet cache version not updated")
     if 'theme-toggle-compact' in homepage:
         failures.append("Homepage still has a desktop header theme switch")
-    if '<h3>PB ### — Plant Geography</h3>' not in teaching or 'Fall 2027' not in teaching:
-        failures.append("Fall 2027 Plant Geography course is missing")
+    if '<h3>PB 495 — Plant Geography (Biogeography)</h3>' not in teaching:
+        failures.append("Fall 2027 Biogeography number missing")
+    if '<h3>PB 495 — Plant Symbioses</h3>' not in teaching or teaching.count("Fall 2027") < 2:
+        failures.append("Fall 2027 Plant Symbioses course missing")
     if "Featured by NC State" in teaching or "Read more about my appointment in NC State's faculty introduction" not in teaching:
         failures.append("NC State faculty introduction must be an inline link, not a feature card")
 
@@ -238,10 +249,14 @@ def audit() -> list[str]:
         failures.append("Gallery photo grid missing")
     if 'id="gallery-status"' in gallery_html or "Botanical photographs uploaded to the Gallery folder" in gallery_html:
         failures.append("Gallery introduction or photograph counter reappeared")
-    if '<script src="assets/js/gallery.js?v=20261111-3" defer></script>' not in gallery_html:
+    if '<script src="assets/js/gallery.js?v=20261129a" defer></script>' not in gallery_html:
         failures.append("Gallery must load live photo updater")
     if gallery_html.count('class="gallery-item"') < 13:
         failures.append("Gallery is missing the saved photo fallback")
+    if gallery_html.count("<figcaption><em>") < 12:
+        failures.append("Static Gallery scientific names are not italicized")
+    if "<em>Triphora trianthophoros</em> forma <em>rossii</em>" not in gallery_html:
+        failures.append("Gallery infraspecific name formatting missing")
     for legacy in ("images/alaska1.JPEG", "images/isleroyale1.JPEG",
                    "images/mountwash1.JPEG", "images/liverworts.JPEG"):
         if legacy in gallery_html:
@@ -254,7 +269,8 @@ def audit() -> list[str]:
         script = gallery_js.read_text(encoding="utf-8")
         for term in ("api.github.com/repos/brandoncorder", "images/gallery?ref=main",
                      "raw.githubusercontent.com", "file.name", "replaceChildren",
-                     "encodeURIComponent", "textContent"):
+                     "encodeURIComponent", "textContent", "appendBotanicalCaption",
+                     'document.createElement("em")', "document.createTextNode"):
             if term not in script:
                 failures.append(f"Live Gallery script missing: {term}")
     if '<li><a href="gallery.html">Gallery</a></li>' not in gallery_html:
@@ -277,14 +293,17 @@ def audit() -> list[str]:
         if selector not in theme_css:
             failures.append(f"Missing gallery/awards CSS selector {selector}")
 
-    # The Service page intentionally retains only a placeholder for now.
-    if "[Content coming soon]" not in service:
-        failures.append("Service and Outreach placeholder missing")
-    for removed_detail in ("Native Orchid Conference", "Botanical Club of Wisconsin",
-                           "American Journal of Botany", "Phytotaxa",
-                           'id="professional-service"', 'id="peer-review"'):
-        if removed_detail in service:
-            failures.append(f"Service draft content remains: {removed_detail}")
+    # Service years are user-supplied; reviewing and university committee
+    # details were confirmed from the author's 2026 CV.
+    if "[Content coming soon]" in service:
+        failures.append("Old Service and Outreach placeholder remains")
+    for detail in ("Native Orchid Conference", "2025–present",
+                   "Botanical Club of Wisconsin", "2024–present",
+                   "Diversity, Equity, and Inclusion Committee",
+                   "graduate student–faculty liaison", "American Journal of Botany",
+                   "Phytotaxa", "iNaturalist"):
+        if detail not in service:
+            failures.append(f"Service page missing: {detail}")
 
 
     # Browser-sized assets are generated from the user-uploaded source. Make

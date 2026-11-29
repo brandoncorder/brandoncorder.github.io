@@ -23,6 +23,7 @@ async function render({ items, ok = true } = {}) {
   const document = {
     readyState: "complete",
     createElement: element,
+    createTextNode(value) { const n = element("#text"); n.textContent = value; return n; },
     createDocumentFragment() { return element("fragment"); },
     getElementById(id) { return id === "gallery-grid" ? grid : null; }
   };
@@ -48,10 +49,24 @@ async function render({ items, ok = true } = {}) {
     { type: "dir", name: "folder.jpg" }
   ]});
   assert.equal(r.grid.children.length, 2, "only image files shown");
-  assert.equal(r.grid.children[0].children[1].textContent, "Buxbaumia aphylla");
-  assert.equal(r.grid.children[1].children[1].textContent, "Triphora trianthophoros");
+  assert.equal(r.grid.children[0].children[1].children[0].tag, "em");
+  assert.equal(r.grid.children[0].children[1].children[0].textContent, "Buxbaumia aphylla");
+  assert.equal(r.grid.children[1].children[1].children[0].tag, "em");
+  assert.equal(r.grid.children[1].children[1].children[0].textContent, "Triphora trianthophoros");
   assert.equal(r.grid.children[1].children[0].children[0].alt, "Triphora trianthophoros");
   assert.match(r.grid.children[1].children[0].href, /Triphora%20trianthophoros\.JPG$/);
+
+  const infra = await render({items: [
+    { type: "file", name: "Triphora trianthophoros forma rossii (Orchidaceae) - Dane County.JPG" }
+  ]});
+  const nodes = infra.grid.children[0].children[1].children;
+  assert.equal(nodes[0].tag, "em");
+  assert.equal(nodes[0].textContent, "Triphora trianthophoros");
+  assert.equal(nodes[1].tag, "#text");
+  assert.equal(nodes[1].textContent, " forma ");
+  assert.equal(nodes[2].tag, "em");
+  assert.equal(nodes[2].textContent, "rossii");
+  assert.equal(nodes[3].textContent, " (Orchidaceae) - Dane County");
 
   const s = await render({items: []});
   assert.equal(s.grid.children.length, 0);

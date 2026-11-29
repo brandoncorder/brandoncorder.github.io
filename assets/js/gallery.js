@@ -20,6 +20,26 @@
     return name.replace(allowedPhoto, "");
   }
 
+  // Italicize botanical names while leaving family, place, date, and
+  // infraspecific rank indicators (e.g. "forma") in roman type.
+  function appendBotanicalCaption(caption, name) {
+    var match = name.match(/^([A-Z][a-z-]+)\s+([a-z][a-z-]+)(?:\s+(subsp\.|ssp\.|var\.|f\.|forma)\s+([a-z][a-z-]+))?/);
+    if (!match) {
+      caption.textContent = name;
+      return;
+    }
+    var species = document.createElement("em");
+    species.textContent = match[1] + " " + match[2];
+    caption.appendChild(species);
+    if (match[3]) {
+      caption.appendChild(document.createTextNode(" " + match[3] + " "));
+      var infraspecific = document.createElement("em");
+      infraspecific.textContent = match[4];
+      caption.appendChild(infraspecific);
+    }
+    caption.appendChild(document.createTextNode(name.slice(match[0].length)));
+  }
+
   function photoCard(file) {
     var name = photoName(file.name);
     var url = rawFolder + encodeURIComponent(file.name);
@@ -40,7 +60,7 @@
     link.appendChild(img);
 
     var caption = document.createElement("figcaption");
-    caption.textContent = name;
+    appendBotanicalCaption(caption, name);
     figure.appendChild(link);
     figure.appendChild(caption);
     return figure;
