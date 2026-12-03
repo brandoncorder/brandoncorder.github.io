@@ -26,6 +26,7 @@
     .collections-map .leaflet-popup-content .specimen-name,
     .collections-map .leaflet-tooltip .specimen-name { color: #000 !important; font-weight: 700; }
     #collections-inat-status:empty { display: none; }
+    #collections-herbarium-heading { margin-top: 2.5rem; }
     .collections-map:fullscreen, .collections-map.collections-map-expanded {
       width: 100% !important; height: 100% !important; max-width: none; max-height: none;
       margin: 0; border: 0; border-radius: 0; background: #e2e8e6;
@@ -99,7 +100,7 @@
           <div id="collections-inat-map" class="collections-map" aria-label="Interactive map of my public iNaturalist observations"></div>
           <p id="collections-inat-status" class="collections-map-note" role="status"></p>
 
-          <h2>Herbarium Collections</h2>
+          <h2 id="collections-herbarium-heading">Herbarium Collections</h2>
           <p>This map shows publicly available Symbiota specimen records associated with my collector name. Select one or more portals to display their specimens together. Click a point to see the specimen details and a link to the original record. <u>NOTE:</u> You may have to click "Refresh" and then wait a moment to retrieve all specimens. Check below the map to see the status of the specimen retrieval.</p>
           <div class="collections-map-controls collections-portal-controls" role="group" aria-label="Herbarium portals — select any combination">
             <div class="collections-legend">
