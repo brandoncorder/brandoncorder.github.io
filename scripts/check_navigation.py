@@ -351,6 +351,18 @@ def audit() -> list[str]:
         failures.append("Science Communication dedicated lists/button missing")
     if 'site-overrides.css?v=20261203c' not in homepage:
         failures.append("Homepage CSS not cache refreshed")
+    mobile_header = re.search(r'/\* Compact homepage header only[\s\S]*?</style>', homepage)
+    if not mobile_header or not all(rule in mobile_header.group(0) for rule in (
+        '@media screen and (max-width: 736px)',
+        'padding-top: 1.25em;',
+        'body.home-page #header .icons { display: none; }',
+        'body.home-page #header .identity-separator { display: none; }',
+    )):
+        failures.append("Mobile-only compact homepage header missing")
+    if 'class="identity-position"' not in homepage or not all(icon in homepage for icon in (
+        'fa-instagram', 'fa-linkedin', 'fa-github',
+    )):
+        failures.append("Homepage title or desktop social icons missing")
     if "Featured by NC State" in teaching or "Read more about my appointment in NC State's faculty introduction" not in teaching:
         failures.append("NC State faculty introduction must be an inline link, not a feature card")
 
