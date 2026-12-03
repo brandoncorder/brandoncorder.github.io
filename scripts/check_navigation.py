@@ -228,7 +228,8 @@ def audit() -> list[str]:
             failures.append(f"{page_name}: unexpected count of theme switches")
         if page.count('data-theme-system') != 2:
             failures.append(f"{page_name}: missing system preference reset button")
-        if 'assets/css/site-overrides.css?v=20261111d' not in page:
+        expected_version = 'v=20261203a' if page_name == "index.html" else 'v=20261111d'
+        if f'assets/css/site-overrides.css?{expected_version}' not in page:
             failures.append(f"{page_name}: stylesheet cache version not updated")
     if 'theme-toggle-compact' in homepage:
         failures.append("Homepage still has a desktop header theme switch")
@@ -236,12 +237,40 @@ def audit() -> list[str]:
         failures.append("Fall 2027 Plant Geography title or biogeography description missing")
     if '<h3>PB 495 — Plant Symbioses</h3>' not in teaching or teaching.count("Fall 2027") < 2:
         failures.append("Fall 2027 Plant Symbioses course missing")
-    if "What I love about botany is that there are so many ways to explore it" not in homepage:
+    if "One of the reasons I love botany is that it can transform the way we see our surroundings" not in homepage:
         failures.append("Homepage teaching introduction missing")
-    if "Science communication has been something I've cared about since I was a student" not in science:
-        failures.append("Science Communication introduction missing")
-    if "I am interested in the broad diversity of plant life" not in research:
-        failures.append("Research overview introduction missing")
+    if "Science communication has been something I've cared about since I was a student" in science:
+        failures.append("Science Communication page should not repeat homepage intro")
+    if "I am interested in the broad diversity of plant life" not in research or "alternative modes of carbon acquisition" not in research:
+        failures.append("Research overview paragraphs missing")
+    order = [homepage.index(f'<section id="{section}">') for section in
+             ("teaching", "research", "publications", "science-communication")]
+    if order != sorted(order):
+        failures.append("Homepage sections out of requested order")
+    research_home = homepage[homepage.index('<section id="research">'):
+                            homepage.index('<section id="publications">')]
+    publications_home = homepage[homepage.index('<section id="publications">'):
+                                homepage.index('<section id="science-communication">')]
+    if research_home.count('>My Research</a>') != 1 or '>My Research</a>' in publications_home:
+        failures.append("My Research button must be in the Research introduction")
+    if homepage.count('class="research-tile-image"') != 4:
+        failures.append("Research tiles should use image elements")
+    if 'src="images/roots-display.jpg"' not in homepage:
+        failures.append("Roots tile must use the converted JPEG")
+    if not (ROOT / "images/roots-display.jpg").is_file():
+        failures.append("Converted research image missing")
+    elif (ROOT / "images/roots-display.jpg").read_bytes()[:3] != bytes.fromhex("ffd8ff"):
+        failures.append("Converted research image must be a real JPEG")
+    if "Orchid–Fungal Relationships and Nutrition" in homepage or "Orchid–Fungal Relationships and Nutrition" in research:
+        failures.append("Old orchid-fungal heading remains")
+    science_home = homepage[homepage.index('<section id="science-communication">'):
+                            homepage.index('<!-- Fieldwork Section -->')]
+    if "<h3>" in science_home or "I love to share more about all kinds of topics" not in science_home:
+        failures.append("Homepage Science Communication lists or blurb incorrect")
+    if "<h3>Talks and Webinars</h3>" not in science or "View Instagram (@brandoncorder)" not in science:
+        failures.append("Science Communication dedicated lists/button missing")
+    if 'site-overrides.css?v=20261203a' not in homepage:
+        failures.append("Homepage CSS not cache refreshed")
     if "Featured by NC State" in teaching or "Read more about my appointment in NC State's faculty introduction" not in teaching:
         failures.append("NC State faculty introduction must be an inline link, not a feature card")
 

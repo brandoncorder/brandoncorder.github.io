@@ -721,3 +721,27 @@ html[data-theme="dark"] #awards .awards-group > h3 {
     gap: 1rem;
   }
 }
+
+/* Homepage Research cards: image elements are more reliable than CSS
+   backgrounds. The orchid-roots source is actually TIFF despite its extension. */
+.home-page #research .research-entry {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  isolation: isolate;
+  background-color: #172025;
+}
+.home-page #research .research-tile-image {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  z-index: 0;
+}
+.home-page #research .research-entry .overlay {
+  position: relative;
+  z-index: 1;
+}

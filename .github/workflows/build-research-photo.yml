@@ -1,0 +1,37 @@
+name: Build compatible research photograph
+
+on:
+  push:
+    branches:
+      - main
+      - homepage-research-layout-and-photo-dec2026
+    paths:
+      - images/roots.jpeg
+      - scripts/build_research_photo.py
+      - .github/workflows/build-research-photo.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-research-photo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out site
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Install Pillow
+        run: python -m pip install --quiet Pillow
+      - name: Convert source TIFF to JPEG
+        run: python scripts/build_research_photo.py
+      - name: Commit browser-compatible asset
+        run: |
+          git add images/roots-display.jpg
+          if git diff --cached --quiet; then
+            echo "No generated image changes."
+          else
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Create browser-compatible research image"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
