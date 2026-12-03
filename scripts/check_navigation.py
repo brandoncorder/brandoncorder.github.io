@@ -166,8 +166,12 @@ def audit() -> list[str]:
             failures.append(f"{page_name}: missing shared heading and spacing styles")
     if 'href="collections.html" class="button"' not in homepage:
         failures.append("Homepage missing standalone Collections button")
-    if 'id="collections"' not in collections or 'id="collections-inat-map"' not in collections or '/v1/colored_heatmap/' not in collections:
+    if ('id="collections"' not in collections or 'id="collections-inat-map"' not in collections
+            or 'id="collections-sym-map"' not in collections or 'assets/js/collections-maps.js' not in collections):
         failures.append("Collections page incomplete")
+    maps_js = ROOT / "assets/js/collections-maps.js"
+    if not maps_js.is_file() or "scrollWheelZoom: true" not in maps_js.read_text(encoding="utf-8"):
+        failures.append("Collections interactive maps or scroll-wheel zoom missing")
     if '<h1 class="page-title">Service and Outreach</h1>' not in service:
         failures.append("Service and Outreach page title not updated")
     if '<h1 class="page-title">About Me</h1>' not in about:
