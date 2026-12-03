@@ -37,6 +37,22 @@
   <!-- Load fallback styles if JS is disabled -->
   <noscript><link rel="stylesheet" href="assets/css/noscript.css" /></noscript>
   <link rel="stylesheet" href="assets/css/site-overrides.css?v=20261203c" />
+  <style>
+    /* Compact homepage header only at the existing mobile breakpoint.
+       Keep the desktop masthead, icons, and shared styles unchanged. */
+    @media screen and (max-width: 736px) {
+      body.home-page #header {
+        padding-top: 1.25em;
+        padding-bottom: 0.75em;
+      }
+      body.home-page #header .icons { display: none; }
+      body.home-page #header .identity-separator { display: none; }
+      body.home-page #header .logo strong,
+      body.home-page #header .identity-position { display: block; }
+      body.home-page #header .identity-position { margin-top: 0.15em; }
+      body.home-page #main > .inner > #banner { padding-top: 1.25em; }
+    }
+  </style>
   <script src="assets/js/theme.js?v=20261111b"></script>
 </head>
 
@@ -53,7 +69,7 @@
 
       <!-- Header -->
       <header id="header">
-        <a href="index.html" class="logo"><strong>Brandon D. Corder</strong> | Assistant Teaching Professor, NC State University</a>
+        <a href="index.html" class="logo"><strong>Brandon D. Corder</strong><span class="identity-separator"> | </span><span class="identity-position">Assistant Teaching Professor, NC State University</span></a>
         <ul class="icons">
           <li><a href="https://www.instagram.com/brandoncorder/" class="icon brands fa-instagram"><span class="label">Instagram</span></a></li>
           <li><a href="https://www.linkedin.com/in/brandon-corder-a7998a106/" class="icon brands fa-linkedin"><span class="label">LinkedIn</span></a></li>
