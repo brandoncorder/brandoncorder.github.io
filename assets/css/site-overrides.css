@@ -520,7 +520,8 @@ html[data-theme="dark"] .theme-system-button[aria-pressed="true"] {
 }
 
 /* Higher-contrast location captions in dark mode on the homepage. */
-html[data-theme="dark"] body.home-page #fieldwork .fieldwork-title {
+html[data-theme="dark"] body.home-page #collections .fieldwork-title,
+html[data-theme="dark"] #fieldwork .fieldwork-title {
   color: #edf3f6;
   font-weight: 600;
 }
@@ -744,4 +745,63 @@ html[data-theme="dark"] #awards .awards-group > h3 {
 .home-page #research .research-entry .overlay {
   position: relative;
   z-index: 1;
+}
+
+
+/* Only the homepage uses the identity masthead. This guard also covers
+   subpage markup that may retain a legacy header. */
+body:not(.home-page) #main #header {
+  display: none !important;
+}
+
+/* Keep every fieldwork photograph paired with its caption, including on
+   narrow screens. Original image proportions and captions are retained. */
+#main .inner .fieldwork-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+.fieldwork-card {
+  margin: 0;
+  min-width: 0;
+  scroll-margin-top: 1.5rem;
+}
+.fieldwork-card .fieldwork-title {
+  margin: 0.5rem 0 0;
+}
+
+/* Desktop body copy: reduce the theme's existing breakpoint size by one
+   CSS pixel without changing headings, navigation, buttons, or map labels.
+   Keep the original mobile rules and intentional smaller metadata styles. */
+@media screen and (min-width: 981px) {
+  #main {
+    --desktop-copy-base: 10pt;
+    --desktop-copy-size: calc(var(--desktop-copy-base) - 1px);
+  }
+  #main > .inner > section :where(p, li, td, th, dd, dt, figcaption, blockquote):not(:where(.actions *, .collections-map *, .collections-legend *, .collections-map-controls *)) {
+    font-size: var(--desktop-copy-size);
+  }
+  #main .inner #publication-list .publication-authors {
+    font-size: calc(var(--desktop-copy-base) * 0.9 - 1px);
+  }
+  body.home-page #main #publication-list .publication-detail {
+    font-size: calc(var(--desktop-copy-base) * 0.88 - 1px);
+  }
+  body.research-page #main #publication-list .publication-authors { font-size: calc(0.88rem - 1px); }
+  body.research-page #main #publication-list .publication-detail { font-size: calc(1.04rem - 1px); }
+  body.research-page #main #publication-list .publication-advisor { font-size: calc(0.95rem - 1px); }
+  #main .inner .course-card .course-term { font-size: calc(var(--desktop-copy-base) * 0.85 - 1px); }
+  #main .inner .collections-map-note,
+  #main .inner #collections-sym-sources li { font-size: calc(var(--desktop-copy-base) * 0.85 - 1px); }
+  #main #awards .award-description p { font-size: calc(0.93rem - 1px); }
+  #main #awards .award-year,
+  #main #awards .award-description a { font-size: calc(0.88rem - 1px); }
+  #main .inner .botanical-gallery .gallery-item figcaption { font-size: calc(0.95rem - 1px); }
+  #main .inner .fieldwork-card .fieldwork-title { font-size: calc(1.1rem - 1px); }
+}
+@media screen and (min-width: 1281px) {
+  #main { --desktop-copy-base: 11pt; }
+}
+@media screen and (min-width: 1681px) {
+  #main { --desktop-copy-base: 13pt; }
 }

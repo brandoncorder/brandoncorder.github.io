@@ -33,8 +33,7 @@ EXPECTED = [
     ("teaching.html", "Teaching and Mentoring"),
     ("science-communication.html", "Science Communication"),
     ("service.html", "Service and Outreach"),
-    ("fieldwork.html", "Fieldwork"),
-    ("collections.html", "Collections"),
+    ("collections.html", "Collections and Fieldwork"),
     ("gallery.html", "Gallery"),
 ]
 CONTACTS = ("mailto:bdcorder@ncsu.edu",)
@@ -166,6 +165,26 @@ def audit() -> list[str]:
             failures.append(f"{page_name}: missing shared heading and spacing styles")
     if 'href="collections.html" class="button"' not in homepage:
         failures.append("Homepage missing standalone Collections button")
+    if ('<h2>Collections and Fieldwork</h2>' not in homepage
+            or '<h1 class="page-title">Collections and Fieldwork</h1>' not in collections
+            or "You can explore my public collections and biodiversity data in maps at the link below." not in homepage):
+        failures.append("Combined Collections and Fieldwork title or blurb missing")
+    if '<section id="fieldwork">' in homepage:
+        failures.append("Separate Fieldwork homepage section remains")
+    collection_home = homepage[homepage.index('<section id="collections">'):]
+    for entry in range(1, 5):
+        if (f'href="collections.html#entry{entry}"' not in collection_home
+                or f'id="entry{entry}"' not in collections):
+            failures.append(f"Fieldwork photo link/anchor {entry} missing")
+    if collection_home.index('href="collections.html" class="button"') > collection_home.index('class="fieldwork-grid"'):
+        failures.append("Fieldwork photos must follow Collections button")
+    if '/test/' in collections or (ROOT / "test/index.html").exists() or (ROOT / "test/specimen-maps.js").exists():
+        failures.append("Retired experimental map page or link remains")
+    if 'body:not(.home-page) #main #header' not in stylesheet.read_text(encoding="utf-8") or '--desktop-copy-size: calc(var(--desktop-copy-base) - 1px)' not in stylesheet.read_text(encoding="utf-8"):
+        failures.append("Desktop typography or subpage masthead safeguard missing")
+    legacy_fieldwork = (ROOT / "fieldwork.html").read_text(encoding="utf-8")
+    if 'window.location.replace' not in legacy_fieldwork or 'collections.html#fieldwork' not in legacy_fieldwork:
+        failures.append("Legacy Fieldwork redirect missing")
     if ('id="collections"' not in collections or 'id="collections-inat-map"' not in collections
             or 'id="collections-sym-map"' not in collections or 'assets/js/collections-maps.js' not in collections):
         failures.append("Collections page incomplete")
@@ -232,7 +251,7 @@ def audit() -> list[str]:
             failures.append(f"{page_name}: unexpected count of theme switches")
         if page.count('data-theme-system') != 2:
             failures.append(f"{page_name}: missing system preference reset button")
-        expected_version = 'v=20261203a' if page_name == "index.html" else 'v=20261111d'
+        expected_version = 'v=20261203c'
         if f'assets/css/site-overrides.css?{expected_version}' not in page:
             failures.append(f"{page_name}: stylesheet cache version not updated")
     if 'theme-toggle-compact' in homepage:
@@ -248,7 +267,7 @@ def audit() -> list[str]:
     if "I am interested in the broad diversity of plant life" not in research or "alternative modes of carbon acquisition" not in research:
         failures.append("Research overview paragraphs missing")
     order = [homepage.index(f'<section id="{section}">') for section in
-             ("teaching", "research", "publications", "science-communication", "collections", "fieldwork")]
+             ("teaching", "research", "publications", "science-communication", "collections")]
     if order != sorted(order):
         failures.append("Homepage sections out of requested order")
     research_home = homepage[homepage.index('<section id="research">'):
@@ -279,7 +298,7 @@ def audit() -> list[str]:
         failures.append("Homepage Science Communication lists or blurb incorrect")
     if "<h3>Talks and Webinars</h3>" not in science or "View Instagram (@brandoncorder)" not in science:
         failures.append("Science Communication dedicated lists/button missing")
-    if 'site-overrides.css?v=20261203a' not in homepage:
+    if 'site-overrides.css?v=20261203c' not in homepage:
         failures.append("Homepage CSS not cache refreshed")
     if "Featured by NC State" in teaching or "Read more about my appointment in NC State's faculty introduction" not in teaching:
         failures.append("NC State faculty introduction must be an inline link, not a feature card")
