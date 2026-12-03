@@ -22,6 +22,10 @@
     .collections-map .leaflet-bar a { color: #26332c; background: #fff; border-bottom: 1px solid #ccc; }
     .collections-map .leaflet-popup-content-wrapper, .collections-map .leaflet-popup-tip { background: #fff; color: #26332c; }
     .collections-map .leaflet-popup-content a { color: #235478; }
+    html[data-theme="dark"] .collections-map .leaflet-popup-content .specimen-name,
+    .collections-map .leaflet-popup-content .specimen-name,
+    .collections-map .leaflet-tooltip .specimen-name { color: #000 !important; font-weight: 700; }
+    #collections-inat-status:empty { display: none; }
     .collections-map .leaflet-control-layers { background: #fff; color: #26332c; }
     .collections-map .leaflet-control-layers label { color: #26332c; }
     .collections-map-note { font-size: .85em; margin: .6em 0 1em; }
@@ -48,14 +52,10 @@
         <button type="button" class="theme-toggle mobile-theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Switch to dark mode" title="Switch to dark mode"><span class="theme-toggle-symbol" aria-hidden="true">☾</span><span class="theme-toggle-label">Dark mode</span></button>
         <button type="button" class="theme-toggle theme-system-button" data-theme-system aria-pressed="true" aria-label="Use system appearance" title="Follow your device appearance">System</button>
       </div>
-        <header id="header">
-          <a href="index.html" class="logo"><strong>Brandon D. Corder</strong> | Collections</a>
-        </header>
-
         <section id="collections">
           <header class="major"><h1 class="page-title">Collections</h1></header>
           <h2>iNaturalist Observations</h2>
-          <p>This map shows my public <a href="https://www.inaturalist.org/people/brandoncorder">iNaturalist observations</a>. Colors distinguish major taxonomic groups; use the controls to toggle groups or zoom with your mouse wheel.</p>
+          <p>This map shows my public <a href="https://www.inaturalist.org/people/brandoncorder">iNaturalist observations</a>.</p>
           <div class="collections-map-controls">
             <label for="collections-inat-mode">Map style</label>
             <select id="collections-inat-mode">
@@ -67,20 +67,20 @@
           </div>
           <div id="collections-inat-legend" class="collections-legend" role="group" aria-label="Taxonomic layers"></div>
           <div id="collections-inat-map" class="collections-map" aria-label="Interactive map of my public iNaturalist observations"></div>
-          <p id="collections-inat-status" class="collections-map-note" role="status">Live observation density. Colors show groups, not species richness.</p>
-          <p class="collections-map-note"><a href="https://www.inaturalist.org/observations?user_id=brandoncorder&amp;verifiable=any&amp;subview=map">Explore observations on iNaturalist</a>.</p>
+          <p id="collections-inat-status" class="collections-map-note" role="status"></p>
 
           <h2>Herbarium Collections</h2>
-          <p>This map shows publicly available Symbiota specimen records associated with my collector name. Switch between bryophyte records and all collections across the selected portals.</p>
+          <p>This map shows publicly available Symbiota specimen records associated with my collector name. Switch between bryophyte records and all collections across the selected portals. Click any point to go to that record. NOTE: You may have to click "Refresh" and then wait a moment to retrieve all specimens.</p>
           <div class="collections-map-controls" role="group" aria-label="Herbarium collection scope">
-            <button type="button" id="collections-sym-bryo" aria-pressed="true">Bryophytes</button>
-            <button type="button" id="collections-sym-all" aria-pressed="false">All collections</button>
+            <button type="button" id="collections-sym-bryo" aria-pressed="true">BryophytePortal</button>
+            <button type="button" id="collections-sym-seinet" aria-pressed="false">SEINet</button>
+            <button type="button" id="collections-sym-lichen" aria-pressed="false">Lichen Portal</button>
             <button type="button" id="collections-sym-reload">Refresh</button>
           </div>
           <div id="collections-sym-map" class="collections-map" aria-label="Interactive map of my public herbarium specimen records"></div>
           <p id="collections-sym-status" class="collections-map-note" role="status" aria-live="polite">Loading public specimen records when the map comes into view…</p>
           <ul id="collections-sym-sources" aria-label="Portal coverage"></ul>
-          <p class="collections-map-note">Points are generalized to 0.1°; name matches are candidates and the map may not include every specimen. Sources: <a href="https://bryophyteportal.org/portal/">Bryophyte Portal</a>, <a href="https://swbiodiversity.org/seinet/">SEINet</a>, <a href="https://sernecportal.org/portal/">SERNEC</a>, <a href="https://mycoportal.org/portal/">MyCoPortal</a>, and <a href="https://lichenportal.org/cnalh/">Lichen Portal</a>. <a href="/test/#specimen-experiments">Experimental maps and CSV import</a>.</p>
+          <p class="collections-map-note">Points are generalized to 0.1°; name matches are candidates and the map may not include every specimen. Sources: <a href="https://bryophyteportal.org/portal/">Bryophyte Portal</a>, <a href="https://swbiodiversity.org/seinet/">SEINet</a>, and <a href="https://lichenportal.org/cnalh/">Lichen Portal</a>. <a href="/test/#specimen-experiments">Experimental maps and CSV import</a>.</p>
           <noscript><p>Enable JavaScript to display the interactive map.</p></noscript>
         </section>
       </div>
@@ -130,7 +130,7 @@
   <script src="assets/js/util.js"></script>
   <script src="assets/js/main.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="assets/js/collections-maps.js?v=20261203a"></script>
+  <script src="assets/js/collections-maps.js?v=20261203b"></script>
   <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "bcc662c46893474db9f2ef7fd672d401"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
