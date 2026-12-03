@@ -194,11 +194,16 @@ def audit() -> list[str]:
     for portal in ("bryo", "seinet", "lichen"):
         if f'type="checkbox" id="collections-sym-{portal}"' not in collections:
             failures.append(f"Collections portal checkbox missing: {portal}")
-    if 'id="collections-inat-hint"' not in collections or 'collections-maps.js?v=20261203c' not in collections:
-        failures.append("Interactive observation lookup or script cache version missing")
+    if ('id="collections-inat-hint"' in collections or 'collections-maps.js?v=20261203d' not in collections
+            or '<option value="points" selected>' not in collections):
+        failures.append("iNaturalist point default, removed hint, or script cache version incorrect")
+    if '<u>NOTE:</u>' not in collections or 'Check below the map' not in collections:
+        failures.append("Collections retrieval status note missing")
+    if 'html[data-theme="dark"] .collections-portal-controls .collections-legend label' not in collections:
+        failures.append("Dark mode portal label contrast missing")
     if maps_js.is_file():
         maps_source = maps_js.read_text(encoding="utf-8")
-        for required in ("bindPopup(()=>specimenDetails(records)", "publicObservationPoint", "api.inaturalist.org/v1/observations?", "family:text(r.family)", "county:text(r.county)", "isPhysicalSpecimen"):
+        for required in ("addFullscreenControl(map)", "requestFullscreen", "exitFullscreen", "bindPopup(()=>specimenDetails(records)", "publicObservationPoint", "api.inaturalist.org/v1/observations?", "family:text(r.family)", "county:text(r.county)", "isPhysicalSpecimen"):
             if required not in maps_source:
                 failures.append(f"Collections map feature missing: {required}")
     if '<h1 class="page-title">Service and Outreach</h1>' not in service:
@@ -304,6 +309,8 @@ def audit() -> list[str]:
         failures.append("Old orchid-fungal heading remains")
     science_home = homepage[homepage.index('<section id="science-communication">'):
                             homepage.index('<!-- Collections Section -->')]
+    if science_home.count('<ul class="actions">') != 1 or '>My Sci Com</a>' not in science_home or 'View Instagram (@brandoncorder)' not in science_home:
+        failures.append("Homepage science communication buttons should share one action row")
     if "<h3>" in science_home or "I love to share more about all kinds of topics" not in science_home:
         failures.append("Homepage Science Communication lists or blurb incorrect")
     if "<h3>Talks and Webinars</h3>" not in science or "View Instagram (@brandoncorder)" not in science:

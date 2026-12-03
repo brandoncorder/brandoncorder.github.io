@@ -7,12 +7,88 @@
   const inatStatus = $('collections-inat-status'), symStatus = $('collections-sym-status');
   if (!window.L) { inatStatus.textContent = symStatus.textContent = 'Interactive map unavailable. Please use the linked source portals.'; return; }
 
+  // A native Leaflet control for both maps. Use browser fullscreen when
+  // available; otherwise expand the map to the viewport (e.g. iOS Safari).
+  function addFullscreenControl(map) {
+    const container=map.getContainer();
+    const ns='http://www.w3.org/2000/svg';
+    let button, iconPath, placeholder=null, previousOverflow='', pending=false;
+    const expanded=()=>document.fullscreenElement===container||placeholder!==null;
+    const resize=()=>requestAnimationFrame(()=>map.invalidateSize({pan:false}));
+    function update(){
+      const on=expanded(), label=on?'Exit full screen':'Full screen';
+      button.setAttribute('aria-pressed',String(on));
+      button.setAttribute('aria-label',label);
+      button.title=label;
+      iconPath.setAttribute('d',on
+        ?'M9 3v6H3 M15 3v6h6 M3 15h6v6 M21 15h-6v6'
+        :'M9 3H3v6 M15 3h6v6 M3 15v6h6 M21 15v6h-6');
+      resize();
+    }
+    function expandFallback(){
+      // Move outside any transformed or clipped theme ancestor, restoring
+      // the exact original DOM position when the visitor exits.
+      placeholder=document.createElement('div');
+      placeholder.style.height=container.getBoundingClientRect().height+'px';
+      container.parentNode.insertBefore(placeholder,container);
+      previousOverflow=document.body.style.overflow;
+      document.body.style.overflow='hidden';
+      document.body.appendChild(container);
+      container.classList.add('collections-map-expanded');
+      update();button.focus({preventScroll:true});
+    }
+    function collapseFallback(){
+      if(!placeholder)return;
+      placeholder.parentNode.insertBefore(container,placeholder);
+      placeholder.remove();placeholder=null;
+      container.classList.remove('collections-map-expanded');
+      document.body.style.overflow=previousOverflow;
+      update();button.focus({preventScroll:true});
+    }
+    const control=L.control({position:'topright'});
+    control.onAdd=function(){
+      const bar=L.DomUtil.create('div','leaflet-bar collections-fullscreen-control');
+      button=L.DomUtil.create('button','collections-fullscreen-button',bar);
+      button.type='button';
+      const svg=document.createElementNS(ns,'svg');
+      svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+      svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');
+      svg.setAttribute('stroke-width','2');svg.setAttribute('stroke-linecap','round');
+      svg.setAttribute('stroke-linejoin','round');
+      iconPath=document.createElementNS(ns,'path');svg.append(iconPath);button.append(svg);
+      L.DomEvent.disableClickPropagation(bar);
+      L.DomEvent.disableScrollPropagation(bar);
+      button.addEventListener('click',async()=>{
+        if(pending)return;
+        if(placeholder){collapseFallback();return;}
+        pending=true;
+        try{
+          if(document.fullscreenElement===container){
+            await document.exitFullscreen();
+          }else if(document.fullscreenEnabled&&container.requestFullscreen){
+            try{await container.requestFullscreen();}
+            catch(err){expandFallback();}
+          }else expandFallback();
+        }finally{pending=false;update();}
+      });
+      update();
+      return bar;
+    };
+    control.addTo(map);
+    document.addEventListener('fullscreenchange',update);
+    document.addEventListener('keydown',e=>{
+      if(e.key==='Escape'&&placeholder){e.preventDefault();collapseFallback();}
+    });
+    window.addEventListener('resize',()=>{if(expanded())resize();});
+  }
+
   function baseMap(id) {
     const map = L.map(id, { worldCopyJump: true, maxZoom: 19, scrollWheelZoom: true, preferCanvas: true }).setView([35,-90],3);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
       maxZoom:19, attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
     }).addTo(map);
     if (window.ResizeObserver) new ResizeObserver(() => map.invalidateSize()).observe(map.getContainer());
+    addFullscreenControl(map);
     return map;
   }
 
@@ -48,7 +124,6 @@
     layers.splice(0).forEach(layer=>imap.removeLayer(layer));
     tileError=false;
     const mode=modeSelect.value;
-    $('collections-inat-hint').hidden=mode!=='points';
     legend.hidden=mode==='all';
     if(mode==='all'){
       inatLayer('colored_heatmap',{}).addTo(imap);

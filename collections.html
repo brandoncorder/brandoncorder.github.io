@@ -25,7 +25,24 @@
     html[data-theme="dark"] .collections-map .leaflet-popup-content .specimen-name,
     .collections-map .leaflet-popup-content .specimen-name,
     .collections-map .leaflet-tooltip .specimen-name { color: #000 !important; font-weight: 700; }
-    #collections-inat-status:empty, #collections-inat-hint[hidden] { display: none; }
+    #collections-inat-status:empty { display: none; }
+    .collections-map:fullscreen, .collections-map.collections-map-expanded {
+      width: 100% !important; height: 100% !important; max-width: none; max-height: none;
+      margin: 0; border: 0; border-radius: 0; background: #e2e8e6;
+    }
+    .collections-map.collections-map-expanded {
+      position: fixed !important; inset: 0; z-index: 2147483647;
+    }
+    .collections-map .collections-fullscreen-button {
+      display: flex; align-items: center; justify-content: center;
+      width: 32px; height: 32px; padding: 0; margin: 0;
+      border: 0; border-radius: 3px; box-shadow: none !important;
+      color: #26332c !important; background: #fff !important;
+      cursor: pointer; line-height: 1; letter-spacing: 0;
+    }
+    .collections-map .collections-fullscreen-button:hover { background: #f1f1f1 !important; }
+    .collections-map .collections-fullscreen-button:focus-visible { outline: 2px solid #315d48; outline-offset: -3px; }
+    .collections-fullscreen-button svg { display: block; width: 19px; height: 19px; }
     .collections-map .leaflet-popup-content { color: #26332c; line-height: 1.45; }
     .collections-map .leaflet-popup-content .record-title { color: #000 !important; font-size: 1.08em; font-weight: 700; display: block; margin-bottom: .45em; }
     .collections-map .leaflet-popup-content .record-label { color: #26332c !important; font-weight: 600; }
@@ -35,6 +52,8 @@
     .collections-portal-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .6em 1.2em; }
     .collections-portal-controls .collections-legend { margin: 0; }
     .collections-portal-controls .collections-legend label { padding: .3em 0; }
+    html[data-theme="dark"] .collections-portal-controls .collections-legend label,
+    html[data-theme="dark"] .collections-portal-controls .collections-legend label > span { color: #fff !important; }
     .collections-portal-controls .collections-legend input { accent-color: #556b2f; }
     .collections-portal-controls .collections-legend input:focus-visible { outline: 2px solid #6b8e23; outline-offset: 3px; }
     .collections-map .leaflet-control-layers { background: #fff; color: #26332c; }
@@ -66,23 +85,22 @@
         <section id="collections">
           <header class="major"><h1 class="page-title">Collections and Fieldwork</h1></header>
           <h2>iNaturalist Observations</h2>
-          <p>This map shows my public <a href="https://www.inaturalist.org/people/brandoncorder">iNaturalist observations</a>.</p>
+          <p>This map shows my public <a href="https://www.inaturalist.org/people/brandoncorder">iNaturalist observations</a>. Zoom in and click on points to view the corresponding observations.</p>
           <div class="collections-map-controls">
             <label for="collections-inat-mode">Map style</label>
             <select id="collections-inat-mode">
+              <option value="points" selected>Taxon-colored points</option>
               <option value="taxa">Taxon-colored density</option>
               <option value="grid">Taxon-colored grid</option>
-              <option value="points">Taxon-colored points</option>
               <option value="all">Original all-observation density</option>
             </select>
           </div>
           <div id="collections-inat-legend" class="collections-legend" role="group" aria-label="Taxonomic layers"></div>
           <div id="collections-inat-map" class="collections-map" aria-label="Interactive map of my public iNaturalist observations"></div>
-          <p id="collections-inat-hint" class="collections-map-note" hidden>Zoom in and click near an observation point to find its iNaturalist record.</p>
           <p id="collections-inat-status" class="collections-map-note" role="status"></p>
 
           <h2>Herbarium Collections</h2>
-          <p>This map shows publicly available Symbiota specimen records associated with my collector name. Select one or more portals to display their specimens together. Click a point to see the specimen details and a link to the original record. NOTE: You may have to click "Refresh" and then wait a moment to retrieve all specimens.</p>
+          <p>This map shows publicly available Symbiota specimen records associated with my collector name. Select one or more portals to display their specimens together. Click a point to see the specimen details and a link to the original record. <u>NOTE:</u> You may have to click "Refresh" and then wait a moment to retrieve all specimens. Check below the map to see the status of the specimen retrieval.</p>
           <div class="collections-map-controls collections-portal-controls" role="group" aria-label="Herbarium portals — select any combination">
             <div class="collections-legend">
               <label><input type="checkbox" id="collections-sym-bryo" checked /><span class="collections-swatch" style="background:#487e46" aria-hidden="true"></span><span>BryophytePortal</span></label>
@@ -164,7 +182,7 @@
   <script src="assets/js/util.js"></script>
   <script src="assets/js/main.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="assets/js/collections-maps.js?v=20261203c"></script>
+  <script src="assets/js/collections-maps.js?v=20261203d"></script>
   <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "bcc662c46893474db9f2ef7fd672d401"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
