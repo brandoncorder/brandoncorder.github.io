@@ -166,7 +166,7 @@ def audit() -> list[str]:
             failures.append(f"{page_name}: missing shared heading and spacing styles")
     if 'href="collections.html" class="button"' not in homepage:
         failures.append("Homepage missing standalone Collections button")
-    if 'id="collections"' not in collections or '[Content coming soon]' not in collections:
+    if 'id="collections"' not in collections or 'id="collections-inat-map"' not in collections or '/v1/colored_heatmap/' not in collections:
         failures.append("Collections page incomplete")
     if '<h1 class="page-title">Service and Outreach</h1>' not in service:
         failures.append("Service and Outreach page title not updated")
