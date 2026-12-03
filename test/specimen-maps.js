@@ -47,6 +47,17 @@
   }));
   $('voucher-mode').addEventListener('change',voucher);
   function text(v){return String(v == null ? '' : v).trim();}
+  // Only explicitly preserved specimens. Reject observation records even
+  // when a portal has imported or misclassified an iNaturalist occurrence.
+  function isPhysicalSpecimen(r){
+    const basis=String(r.basisOfRecord??r.basisofrecord??r.basis_of_record??'').toLowerCase().replace(/[^a-z]/g,'');
+    if(!['preservedspecimen','specimen','physicalspecimen'].includes(basis))return false;
+    const provenance=[r.occurrenceID,r.occurrenceid,r.recordID,r.recordid,r.references,r.reference,
+      r.institutionCode,r.institutioncode,r.collectionCode,r.collectioncode,r.datasetName,r.datasetname,
+      r.catalogNumber,r.catalognumber,r.source,r.publisher,r.ownerInstitutionCode,r.identifiedBy,
+      r.identifier,r.identifiers,r.verbatimBasisOfRecord,r.verbatimbasisofrecord];
+    return !/inaturalist|(?:^|[^a-z])inat(?:[^a-z]|$)/i.test(JSON.stringify(provenance));
+  }
   function coordinates(r) {
     if (text(r.informationWithheld) || text(r.informationwithheld) ||
         (text(r.recordSecurity || r.recordsecurity) && text(r.recordSecurity || r.recordsecurity) !== '0') ||
@@ -66,7 +77,7 @@
       const loc=coordinates(r); if(!loc)continue;
       const box=document.createElement('div');
       const title=document.createElement('strong');
-      title.textContent=text(r.scientificName||r.scientificname||r.sciname||r.species)||'Unidentified specimen';box.append(title);
+      title.style.color='#000';title.textContent=text(r.scientificName||r.scientificname||r.sciname||r.species)||'Unidentified specimen';box.append(title);
       for(const value of [r.recordedBy||r.recordedby,r.recordNumber||r.recordnumber,r.institutionCode||r.institutioncode,r.catalogNumber||r.catalognumber,r.eventDate||r.eventdate]){
         if(text(value)){const line=document.createElement('div');line.textContent=text(value);box.append(line);}
       }
@@ -104,7 +115,7 @@
             const d=await json(gbifEndpoint+'?'+p);
             if(!Array.isArray(d.results))throw Error('Unexpected API response');
             for(const r of d.results){
-              if(!r.key)continue;
+              if(!r.key||!isPhysicalSpecimen(r))continue;
               if(field!=='recordedByID'&&!plausible(r.recordedBy)){skipped++;continue;}
               rows.set(String(r.key),r);
             }
@@ -132,7 +143,7 @@
         if(!Array.isArray(d.results))throw Error('Unexpected Symbiota response');
         scanned+=d.results.length;
         for(const r of d.results){
-          if(!plausible(r.recordedBy||r.recordedby))continue;
+          if(!plausible(r.recordedBy||r.recordedby)||!isPhysicalSpecimen(r))continue;
           const k=r.occid||r.occurrenceID||r.recordID;
           if(k)rows.set(String(k),r);
         }
@@ -159,7 +170,7 @@
       const fields=result.meta.fields||[];
       if(!fields.some(f=>['decimallatitude','latitude'].includes(f))||!fields.some(f=>['decimallongitude','longitude'].includes(f))){out.textContent='No latitude/longitude columns found.';return;}
       const hasCollector=fields.includes('recordedby');
-      const rows=result.data.filter(r=>!hasCollector||plausible(r.recordedby));
+      const rows=result.data.filter(r=>isPhysicalSpecimen(r)&&(!hasCollector||plausible(r.recordedby)));
       const n=plot('sym',rows);
       out.textContent=n+' mapped of '+rows.length+' '+(hasCollector?'collector-matching':'imported (no collector column)')+' rows. File processed locally; no data uploaded.';
     },error:e=>{out.textContent='Could not read file: '+e.message;}});

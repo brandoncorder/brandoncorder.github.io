@@ -248,7 +248,7 @@ def audit() -> list[str]:
     if "I am interested in the broad diversity of plant life" not in research or "alternative modes of carbon acquisition" not in research:
         failures.append("Research overview paragraphs missing")
     order = [homepage.index(f'<section id="{section}">') for section in
-             ("teaching", "research", "publications", "science-communication")]
+             ("teaching", "research", "publications", "science-communication", "collections", "fieldwork")]
     if order != sorted(order):
         failures.append("Homepage sections out of requested order")
     research_home = homepage[homepage.index('<section id="research">'):
@@ -257,8 +257,14 @@ def audit() -> list[str]:
                                 homepage.index('<section id="science-communication">')]
     if research_home.count('>My Research</a>') != 1 or '>My Research</a>' in publications_home:
         failures.append("My Research button must be in the Research introduction")
-    if homepage.count('class="research-tile-image"') != 4:
+    if homepage.count('class="research-tile-image"') != 5:
         failures.append("Research tiles should use image elements")
+    if ('src="images/IMG_4454.JPEG"' not in research_home or 'href="research.html#paleobotany"' not in research_home
+            or 'id="paleobotany"' not in research or not (ROOT / "images/IMG_4454.JPEG").is_file()):
+        failures.append("Homepage paleobotany tile or destination missing")
+    for page_name in ("teaching.html", "science-communication.html", "service.html", "fieldwork.html", "collections.html", "gallery.html"):
+        if '<header id="header">' in (ROOT / page_name).read_text(encoding="utf-8"):
+            failures.append(f"{page_name}: redundant page masthead remains")
     if 'src="images/roots-display.jpg"' not in homepage:
         failures.append("Roots tile must use the converted JPEG")
     if not (ROOT / "images/roots-display.jpg").is_file():
@@ -268,7 +274,7 @@ def audit() -> list[str]:
     if "Orchid–Fungal Relationships and Nutrition" in homepage or "Orchid–Fungal Relationships and Nutrition" in research:
         failures.append("Old orchid-fungal heading remains")
     science_home = homepage[homepage.index('<section id="science-communication">'):
-                            homepage.index('<!-- Fieldwork Section -->')]
+                            homepage.index('<!-- Collections Section -->')]
     if "<h3>" in science_home or "I love to share more about all kinds of topics" not in science_home:
         failures.append("Homepage Science Communication lists or blurb incorrect")
     if "<h3>Talks and Webinars</h3>" not in science or "View Instagram (@brandoncorder)" not in science:
