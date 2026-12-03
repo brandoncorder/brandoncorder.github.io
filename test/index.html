@@ -110,14 +110,14 @@ function isSample(){return $('atlas-mode').value.startsWith('sample-');}
 function styleUrl(){return 'https://tiles.openfreemap.org/styles/'+$('style').value;}
 function initAtlas(){
  if(atlas)return;
- if(!window.maplibregl||!maplibregl.supported()){status('atlas-status','WebGL unavailable. Try option 02, Leaflet.');return;}
+ if(!window.maplibregl||(typeof maplibregl.supported==='function'&&!maplibregl.supported())){status('atlas-status','WebGL unavailable. Try option 02, Leaflet.');return;}
  try{
  atlas=new maplibregl.Map({container:'atlas-map',style:styleUrl(),center:initial.center,zoom:initial.zoom,maxZoom:19,renderWorldCopies:false,attributionControl:true});
  atlas.addControl(new maplibregl.NavigationControl(),'top-right');
  atlas.on('style.load',()=>{atlasReady=true;renderAtlas();});
  atlas.on('error',()=>{if(!atlasError){atlasError=true;status('atlas-status','A map resource failed to load. Try a different basemap or the Leaflet alternative.');}});
  atlas.on('click',e=>{
-   if(!atlasReady||$('atlas-mode').value!=='sample-points')return;
+   if(!atlasReady||$('atlas-mode').value!=='sample-points'||!atlas.getLayer('sample-points'))return;
    const f=atlas.queryRenderedFeatures(e.point,{layers:['sample-points']})[0];
    if(!f)return;
    const wrap=document.createElement('div'),a=document.createElement('a');
