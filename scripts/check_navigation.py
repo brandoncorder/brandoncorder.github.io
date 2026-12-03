@@ -191,6 +191,16 @@ def audit() -> list[str]:
     maps_js = ROOT / "assets/js/collections-maps.js"
     if not maps_js.is_file() or "scrollWheelZoom: true" not in maps_js.read_text(encoding="utf-8"):
         failures.append("Collections interactive maps or scroll-wheel zoom missing")
+    for portal in ("bryo", "seinet", "lichen"):
+        if f'type="checkbox" id="collections-sym-{portal}"' not in collections:
+            failures.append(f"Collections portal checkbox missing: {portal}")
+    if 'id="collections-inat-hint"' not in collections or 'collections-maps.js?v=20261203c' not in collections:
+        failures.append("Interactive observation lookup or script cache version missing")
+    if maps_js.is_file():
+        maps_source = maps_js.read_text(encoding="utf-8")
+        for required in ("bindPopup(()=>specimenDetails(records)", "publicObservationPoint", "api.inaturalist.org/v1/observations?", "family:text(r.family)", "county:text(r.county)", "isPhysicalSpecimen"):
+            if required not in maps_source:
+                failures.append(f"Collections map feature missing: {required}")
     if '<h1 class="page-title">Service and Outreach</h1>' not in service:
         failures.append("Service and Outreach page title not updated")
     if '<h1 class="page-title">About Me</h1>' not in about:

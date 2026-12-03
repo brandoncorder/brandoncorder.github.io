@@ -29,6 +29,13 @@
   const active = new Set(taxa.map(t=>t.name)), layers = [];
   const inatAttr = '<a href="https://www.inaturalist.org/">iNaturalist contributors</a>';
   let tileError = false;
+  let lookupVersion=0, lookupController=null, inatPopup=null;
+  function cancelLookup(){
+    lookupVersion++;
+    if(lookupController)lookupController.abort();
+    lookupController=null;
+    if(inatPopup){imap.closePopup(inatPopup);inatPopup=null;}
+  }
   function inatLayer(mode, filter) {
     const params = new URLSearchParams({user_id:'brandoncorder',verifiable:'any',...filter});
     const layer = L.tileLayer('https://api.inaturalist.org/v1/'+mode+'/{z}/{x}/{y}.png?'+params,{
@@ -37,9 +44,11 @@
     layers.push(layer); return layer;
   }
   function refreshInat() {
+    cancelLookup();
     layers.splice(0).forEach(layer=>imap.removeLayer(layer));
     tileError=false;
     const mode=modeSelect.value;
+    $('collections-inat-hint').hidden=mode!=='points';
     legend.hidden=mode==='all';
     if(mode==='all'){
       inatLayer('colored_heatmap',{}).addTo(imap);
@@ -61,6 +70,105 @@
   });
   modeSelect.addEventListener('change',refreshInat);refreshInat();
 
+  // Raster tile points have no individual DOM elements or record IDs.
+  // On a click in points mode, look up public observations in a small box
+  // around the clicked pixel and link to matching records. No full-data download.
+  function observationGroup(r){
+    const t=r.taxon||{};
+    const ids=[String(t.id||''),...(Array.isArray(t.ancestor_ids)?t.ancestor_ids.map(String):[]),...String(t.ancestry||'').split('/')];
+    if(ids.includes('47126')||t.iconic_taxon_name==='Plantae')return 'Plants';
+    if(ids.includes('47170')||t.iconic_taxon_name==='Fungi')return 'Fungi';
+    if(ids.includes('1')||['Animalia','Aves','Mammalia','Reptilia','Amphibia','Actinopterygii','Insecta','Arachnida','Mollusca'].includes(t.iconic_taxon_name))return 'Animals';
+    return 'Other / unidentified';
+  }
+  function publicObservationPoint(r){
+    if(r.geoprivacy==='private'||r.taxon_geoprivacy==='private')return null;
+    const c=r.geojson&&r.geojson.coordinates;
+    if(!Array.isArray(c)||c.length!==2||!c.every(Number.isFinite)||Math.abs(c[0])>180||Math.abs(c[1])>90)return null;
+    return L.latLng(c[1],c[0]);
+  }
+  function recordLink(url,label){
+    const a=document.createElement('a');a.className='record-link';a.href=url;a.textContent=label;a.target='_blank';a.rel='noopener noreferrer';return a;
+  }
+  function observationPopup(latlng,content){
+    if(!inatPopup)inatPopup=L.popup({maxWidth:330,maxHeight:320}).setLatLng(latlng);
+    inatPopup.setContent(content).openOn(imap);
+  }
+  imap.on('popupclose',e=>{
+    if(e.popup===inatPopup){lookupVersion++;if(lookupController)lookupController.abort();lookupController=null;inatPopup=null;}
+  });
+  imap.on('click',async e=>{
+    if(modeSelect.value!=='points'||!active.size)return;
+    cancelLookup();
+    const version=++lookupVersion, box=document.createElement('div');
+    if(imap.getZoom()<8){
+      box.textContent='Zoom in further, then click near an observation point.';
+      observationPopup(e.latlng,box);return;
+    }
+    const pixel=imap.latLngToContainerPoint(e.latlng), radius=16;
+    const sw=imap.containerPointToLatLng(pixel.subtract([radius,radius])).wrap();
+    const ne=imap.containerPointToLatLng(pixel.add([radius,radius])).wrap();
+    // Leaflet container Y grows downwards: use min/max latitude.
+    const south=Math.max(-90,Math.min(sw.lat,ne.lat)), north=Math.min(90,Math.max(sw.lat,ne.lat));
+    const west=sw.lng,east=ne.lng;
+    const bounds=west<=east?[[west,east]]:[[west,180],[-180,east]];
+    const activeNames=new Set(active);
+    const baseParams={user_id:'brandoncorder',verifiable:'any',geo:'true',per_page:'200',swlat:String(south),nelat:String(north)};
+    // Apply the same taxonomic restriction server-side when expressible.
+    const included=taxa.filter(t=>activeNames.has(t.name)&&t.filter.taxon_id).map(t=>t.filter.taxon_id);
+    if(!activeNames.has('Other / unidentified'))baseParams.taxon_id=included.join(',');
+    else if(included.length===0)baseParams.without_taxon_id='47126,47170,1';
+    else if(included.length<3)baseParams.without_taxon_id=taxa.filter(t=>t.filter.taxon_id&&!activeNames.has(t.name)).map(t=>t.filter.taxon_id).join(',');
+    box.textContent='Finding nearby public observations…';observationPopup(e.latlng,box);
+    const controller=new AbortController();lookupController=controller;
+    const timer=setTimeout(()=>controller.abort(),15000);
+    const resultBox=document.createElement('div');
+    try{
+      const rows=new Map();let truncated=false;
+      for(let i=0;i<bounds.length;i++){
+        if(i)await new Promise(resolve=>setTimeout(resolve,1100));
+        if(version!==lookupVersion)return;
+        const p=new URLSearchParams({...baseParams,swlng:String(bounds[i][0]),nelng:String(bounds[i][1])});
+        const response=await fetch('https://api.inaturalist.org/v1/observations?'+p,{credentials:'omit',signal:controller.signal});
+        if(!response.ok)throw Error('HTTP '+response.status);
+        const data=await response.json();
+        if(!Array.isArray(data.results))throw Error('Unexpected API response');
+        if(Number(data.total_results)>data.results.length)truncated=true;
+        data.results.forEach(r=>{if(/^\d+$/.test(String(r.id)))rows.set(String(r.id),r);});
+      }
+      if(version!==lookupVersion)return;
+      const matches=[];
+      rows.forEach(r=>{
+        const loc=publicObservationPoint(r);
+        if(!loc||!activeNames.has(observationGroup(r)))return;
+        // Use the nearest wrapped world copy of the public point.
+        const lng=loc.lng+360*Math.round((e.latlng.lng-loc.lng)/360);
+        const distance=pixel.distanceTo(imap.latLngToContainerPoint([loc.lat,lng]));
+        if(distance<=radius)matches.push({r,distance});
+      });
+      matches.sort((a,b)=>a.distance-b.distance);
+      const heading=document.createElement('div');heading.className='record-heading';
+      heading.textContent=matches.length?(matches.length===1?'Nearby observation':matches.length+' nearby observations'):'No matching public point found. Try zooming in or clicking closer to a point.';
+      resultBox.append(heading);
+      matches.slice(0,12).forEach(({r})=>{
+        const item=document.createElement('div');item.className='record-block';
+        const a=recordLink('https://www.inaturalist.org/observations/'+r.id,(r.taxon&&r.taxon.name)||r.species_guess||'Unidentified observation');
+        item.append(a);
+        if(r.observed_on){const date=document.createElement('div');date.textContent=r.observed_on;item.append(date);}
+        resultBox.append(item);
+      });
+      if(truncated||matches.length>12){const note=document.createElement('div');note.textContent='Results limited; zoom in to narrow the search.';resultBox.append(note);}
+    }catch(err){
+      if(version!==lookupVersion)return;
+      resultBox.textContent='Could not retrieve nearby observations. Try again.';
+    }finally{
+      clearTimeout(timer);
+      if(lookupController===controller)lookupController=null;
+    }
+    if(version===lookupVersion&&inatPopup)inatPopup.setContent(resultBox);
+  });
+
+
   // Symbiota is federated. Independently toggle the three selected portals.
   // The source status makes gaps explicit.
   const portals=[
@@ -70,9 +178,9 @@
   ];
   const smap=baseMap('collections-sym-map'), markers=L.featureGroup().addTo(smap);
   const sources=$('collections-sym-sources'), reload=$('collections-sym-reload');
-  const buttons=new Map(portals.map(p=>[p.id,$('collections-sym-'+p.id)]));
+  const portalChecks=new Map(portals.map(p=>[p.id,$('collections-sym-'+p.id)]));
   const selectedIds=new Set(['bryo']);
-  const cache=new Map(), inFlight=new Map();
+  const cache=new Map(), inFlight=new Map(), displayed=new Map();
   let requestVersion=0, started=false;
   const text=v=>String(v==null?'':v).trim();
   const normal=v=>text(v).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
@@ -138,7 +246,9 @@
             // Retain only fields needed for the map, never raw exact locations.
             rows.set(key,{key,location,portal:p,id:text(r.occid||r.occurrencePK),name:text(r.scientificName||r.sciname||r.scientificname)||'Unidentified specimen',
               collector:text(r.recordedBy||r.recordedby),number:text(r.recordNumber||r.recordnumber),
-              institution:text(r.institutionCode||r.institutioncode),catalog:text(r.catalogNumber||r.catalognumber),date:text(r.eventDate||r.eventdate)});
+              institution:text(r.institutionCode||r.institutioncode),catalog:text(r.catalogNumber||r.catalognumber),date:text(r.eventDate||r.eventdate||r.verbatimEventDate||r.verbatimeventdate),
+              family:text(r.family),county:text(r.county),state:text(r.stateProvince||r.stateprovince),country:text(r.country),
+              identifiedBy:text(r.identifiedBy||r.identifiedby)});
           }
           if(data.endOfRecords||data.results.length<300||(Number(data.count)>0&&scanned>=Number(data.count)))break;
           if(offset===2700)capped=true;else await delay(400);
@@ -152,6 +262,27 @@
     promise.finally(()=>inFlight.delete(p.id));
     return promise;
   }
+  function specimenDetails(records){
+    const box=document.createElement('div');
+    if(records.length>1){
+      const heading=document.createElement('div');heading.className='record-heading';
+      heading.textContent=records.length+' specimens at this approximate location';box.append(heading);
+    }
+    records.forEach(r=>{
+      const item=document.createElement('div');item.className='record-block';
+      const title=document.createElement('strong');title.className='record-title specimen-name';title.textContent=r.name;item.append(title);
+      [['Family',r.family],['Date collected',r.date],['Collector',r.collector],['Collector number',r.number],
+       ['County',r.county],['State / province',r.state],['Country',r.country],['Herbarium',r.institution],
+       ['Catalog number',r.catalog],['Identified by',r.identifiedBy],['Portal',r.portal.name]].forEach(([label,value])=>{
+        if(!value)return;
+        const line=document.createElement('div'), name=document.createElement('span');
+        name.className='record-label';name.textContent=label+': ';line.append(name,document.createTextNode(value));item.append(line);
+      });
+      item.append(recordLink(r.portal.base+'/collections/individual/index.php?occid='+r.id,'View specimen record'));
+      box.append(item);
+    });
+    return box;
+  }
   function render(results,fit){
     markers.clearLayers();sources.replaceChildren();
     const unique=new Map();
@@ -162,22 +293,34 @@
       sources.append(li);
       result.rows.forEach(r=>{if(!unique.has(r.key))unique.set(r.key,r);});
     });
+    // Generalized coordinates can put several specimens on one point.
+    // Group coincident records so none are hidden underneath another marker.
+    const byLocation=new Map();
     unique.forEach(r=>{
-      const tooltip=document.createElement('span');tooltip.className='specimen-name';tooltip.textContent=r.name;
-      const marker=L.circleMarker(r.location,{radius:5,color:r.portal.color,weight:1,fillColor:r.portal.color,fillOpacity:.8});
-      // Hover reveals the specimen name; clicking the point opens its record.
-      marker.bindTooltip(tooltip).on('click',()=>window.open(r.portal.base+'/collections/individual/index.php?occid='+r.id,'_blank','noopener,noreferrer')).addTo(markers);
+      const key=r.location.join(',');
+      if(!byLocation.has(key))byLocation.set(key,[]);
+      byLocation.get(key).push(r);
+    });
+    byLocation.forEach(records=>{
+      const first=records[0], mixed=records.some(r=>r.portal.id!==first.portal.id);
+      const color=mixed?'#555b56':first.portal.color;
+      const tooltip=document.createElement('span');tooltip.className='specimen-name';
+      tooltip.textContent=records.length===1?first.name:records.length+' specimens';
+      L.circleMarker(first.location,{radius:records.length>1?7:5,color,weight:1,fillColor:color,fillOpacity:.8})
+        .bindTooltip(tooltip).bindPopup(()=>specimenDetails(records),{maxWidth:340,maxHeight:360}).addTo(markers);
     });
     if(fit&&unique.size)smap.fitBounds(markers.getBounds(),{padding:[24,24],maxZoom:7});
     return unique.size;
   }
   async function load(force=false){
     started=true;const version=++requestVersion;
-    buttons.forEach((button,id)=>button.setAttribute('aria-pressed',String(selectedIds.has(id))));
+    portalChecks.forEach((checkbox,id)=>{checkbox.checked=selectedIds.has(id);});
     const selected=portals.filter(p=>selectedIds.has(p.id));
     if(!selected.length){markers.clearLayers();sources.replaceChildren();reload.disabled=false;symStatus.textContent='Select a portal to display specimens.';return;}
-    markers.clearLayers();sources.replaceChildren();reload.disabled=true;
-    symStatus.textContent='Loading '+selected.length+' Symbiota portal'+(selected.length===1?'':'s')+'…';
+    // Keep already retrieved selected portals visible while adding others.
+    const visible=()=>selected.map(p=>displayed.get(p.id)).filter(Boolean);
+    render(visible(),false);reload.disabled=true;
+    symStatus.textContent='Loading '+selected.length+' selected Symbiota portal'+(selected.length===1?'':'s')+'…';
     const results=[];
     // Two portals at a time, so a single slow portal does not block all others.
     for(let i=0;i<selected.length;i+=2){
@@ -185,8 +328,8 @@
       await Promise.all(batch.map(async p=>{
         const result=await getPortal(p,force);
         if(version!==requestVersion)return;
-        results.push(result);
-        const n=render(results,false);
+        results.push(result);displayed.set(p.id,result);
+        const n=render(visible(),false);
         symStatus.textContent=results.length+' of '+selected.length+' portals checked · '+n.toLocaleString()+' candidate specimens mapped so far.';
       }));
       if(version!==requestVersion)return;
@@ -200,8 +343,8 @@
       (!count&&failed?' Try Refresh or open the linked portal searches.':'');
     reload.disabled=false;
   }
-  buttons.forEach((button,id)=>button.addEventListener('click',()=>{
-    if(selectedIds.has(id))selectedIds.delete(id);else selectedIds.add(id);
+  portalChecks.forEach((checkbox,id)=>checkbox.addEventListener('change',()=>{
+    if(checkbox.checked)selectedIds.add(id);else selectedIds.delete(id);
     load();
   }));
   reload.addEventListener('click',()=>load(true));

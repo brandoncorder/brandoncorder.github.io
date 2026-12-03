@@ -9,6 +9,7 @@ on:
       - 'assets/css/site-overrides.css'
       - 'assets/js/theme.js'
       - 'assets/js/gallery.js'
+      - 'assets/js/collections-maps.js'
       - 'scripts/test_gallery.js'
       - 'scripts/test_theme.js'
       - '.github/workflows/check-navigation.yml'
@@ -20,6 +21,7 @@ on:
       - 'assets/css/site-overrides.css'
       - 'assets/js/theme.js'
       - 'assets/js/gallery.js'
+      - 'assets/js/collections-maps.js'
       - 'scripts/test_gallery.js'
       - 'scripts/test_theme.js'
       - '.github/workflows/check-navigation.yml'
@@ -36,6 +38,8 @@ jobs:
         uses: actions/checkout@v4
       - name: Verify sidebar consistency and links
         run: python3 scripts/check_navigation.py
+      - name: Check Collections map JavaScript syntax
+        run: node --check assets/js/collections-maps.js
       - name: Check theme JavaScript syntax
         run: node --check assets/js/theme.js
       - name: Test OS appearance and theme toggling
