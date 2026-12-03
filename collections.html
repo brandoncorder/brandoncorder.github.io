@@ -14,6 +14,14 @@
   <noscript><link rel="stylesheet" href="assets/css/noscript.css" /></noscript>
   <link rel="stylesheet" href="assets/css/site-overrides.css?v=20261111d" />
   <script src="assets/js/theme.js?v=20261111b"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    #collections-inat-map { height: clamp(340px, 63vh, 680px); width: 100%; border: 1px solid #aab5b0; border-radius: 5px; background: #e2e8e6; }
+    #collections-inat-map .leaflet-control-attribution { color: #26332c; font-size: 10px; }
+    #collections-inat-map .leaflet-control-attribution a { color: #235478; }
+    #collections-inat-map a.leaflet-control-zoom-in, #collections-inat-map a.leaflet-control-zoom-out { color: #26332c; background: #fff; border-bottom: 1px solid #ccc; }
+    #collections-inat-status { font-size: .85em; margin-top: .6em; }
+  </style>
 </head>
 <body class="is-preload">
   <div id="wrapper">
@@ -30,7 +38,10 @@
 
         <section id="collections">
           <header class="major"><h1 class="page-title">Collections</h1></header>
-          <p>[Content coming soon]</p>
+          <p>This map shows my <a href="https://www.inaturalist.org/people/brandoncorder">iNaturalist observations</a> across all taxonomic groups. Colors indicate the density of observations; zoom in to explore individual regions.</p>
+          <div id="collections-inat-map" aria-label="Interactive map of my public iNaturalist observations"></div>
+          <p id="collections-inat-status" role="status">Live iNaturalist observation density. <a href="https://www.inaturalist.org/observations?user_id=brandoncorder&amp;verifiable=any&amp;subview=map">Explore observations on iNaturalist.</a></p>
+          <noscript><p>Enable JavaScript to display the interactive map.</p></noscript>
         </section>
       </div>
     </div>
@@ -78,5 +89,22 @@
   <script src="assets/js/breakpoints.min.js"></script>
   <script src="assets/js/util.js"></script>
   <script src="assets/js/main.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var status = document.getElementById('collections-inat-status');
+    function failed() { status.textContent = 'Some map resources could not load. Try reloading the page, or use the iNaturalist link above.'; }
+    if (!window.L) { failed(); return; }
+    var map = L.map('collections-inat-map', { worldCopyJump: true, maxZoom: 19, scrollWheelZoom: false }).setView([35, -90], 3);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
+    }).on('tileerror', failed).addTo(map);
+    L.tileLayer('https://api.inaturalist.org/v1/colored_heatmap/{z}/{x}/{y}.png?user_id=brandoncorder&verifiable=any', {
+      maxZoom: 19, opacity: 0.8, attribution: '<a href="https://www.inaturalist.org/">iNaturalist contributors</a>'
+    }).on('tileerror', failed).addTo(map);
+    if (window.ResizeObserver) new ResizeObserver(function () { map.invalidateSize(); }).observe(map.getContainer());
+  })();
+  </script>
 </body>
 </html>
