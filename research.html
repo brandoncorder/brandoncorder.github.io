@@ -13,7 +13,30 @@
   <noscript><link rel="stylesheet" href="assets/css/noscript.css" /></noscript>
   <style>
     /* Keep site-wide HTML5 UP styles; these additions are scoped to Research. */
-    .research-topic { display: flow-root; }
+    .research-topic { display: flow-root; scroll-margin-top: 1.2rem; }
+    /* A small photograph alongside each research description, without
+       changing the section headings or the shared body-copy typography. */
+    .research-topic-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 240px);
+      gap: 1.5rem;
+      align-items: start;
+    }
+    .research-topic-copy { min-width: 0; }
+    .research-topic-copy > :last-child { margin-bottom: 0; }
+    .research-topic-photo {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 240px;
+      object-fit: contain;
+      object-position: center top;
+      border-radius: 0.375rem;
+    }
+    @media screen and (max-width: 736px) {
+      .research-topic-body { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+      .research-topic-photo { width: auto; max-width: 100%; max-height: 220px; }
+    }
     .research-topic-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -66,14 +89,15 @@
           </ul>
 
           <h2>Research Areas</h2>
-          <!-- Six topics, arranged in two rows of three buttons at desktop widths. -->
+          <!-- Match the order and existing anchors of the research sections below. -->
           <nav class="research-topic-grid" aria-label="Research areas">
             <a href="#orchid-fungal-relationships" class="button">Orchid–fungal relationships</a>
             <a href="#plastome-evolution" class="button">Plastome evolution</a>
             <a href="#bryophytes" class="button">Bryophyte diversity</a>
-            <a href="#alpine-ecology" class="button">Alpine ecology</a>
-            <a href="#floristics-collections" class="button">Floristics and collections</a>
+            <a href="#alpine-ecology" class="button">Alpine-Arctic Plant Diversity</a>
+            <a href="#peatland-ecology" class="button">Peatland Ecology</a>
             <a href="#paleobotany" class="button">Paleobotany</a>
+            <a href="#floristics-collections" class="button">Floristics and collections</a>
           </nav>
         </section>
 
@@ -123,28 +147,70 @@
         <section id="orchid-fungal-relationships" class="research-topic">
           <span id="trophic-mode" class="research-anchor" aria-hidden="true"></span>
           <header class="major"><h2>Orchid–Fungal Relationships</h2></header>
-          <p>Orchids are particularly interesting for their relationships with fungi. They depend on fungal partners during germination and early development, while some species continue to obtain part or all of their carbon from fungi as adults. My doctoral research at the University of Wisconsin–Madison investigated the evolution and ecology of these nutritional strategies, with an emphasis on partial mycoheterotrophy in North American orchids.</p>
-          <p>Using stable carbon and nitrogen isotopes alongside ecological and phylogenetic information, I examined nutritional variation among orchids of Wisconsin and the broader Great Lakes region. These approaches help distinguish photosynthetic carbon acquisition from fungal-derived nutrition and reveal variation in trophic strategies among green orchids.</p>
-          <span id="fungal-metabarcoding" class="research-anchor" aria-hidden="true"></span>
-          <p>I have also used fungal DNA metabarcoding and molecular identification to investigate which fungi associate with orchids, particularly the three birds orchid, <i>Triphora trianthophoros</i>. By considering fungal identities alongside stable isotope evidence, I explore how variation in fungal partnerships, including associations with saprotrophic fungi, relates to orchid nutrition, ecology, and distribution.</p>
+          <div class="research-topic-body">
+            <div class="research-topic-copy">
+              <p>Orchids are particularly interesting for their relationships with fungi. They depend on fungal partners during germination and early development, while some species continue to obtain part or all of their carbon from fungi as adults. My doctoral research at the University of Wisconsin–Madison investigated the evolution and ecology of these nutritional strategies, with an emphasis on partial mycoheterotrophy in North American orchids.</p>
+              <p>Using stable carbon and nitrogen isotopes alongside ecological and phylogenetic information, I examined nutritional variation among orchids of Wisconsin and the broader Great Lakes region. These approaches help distinguish photosynthetic carbon acquisition from fungal-derived nutrition and reveal variation in trophic strategies among green orchids.</p>
+              <span id="fungal-metabarcoding" class="research-anchor" aria-hidden="true"></span>
+              <p>I have also used fungal DNA metabarcoding and molecular identification to investigate which fungi associate with orchids, particularly the three birds orchid, <i>Triphora trianthophoros</i>. By considering fungal identities alongside stable isotope evidence, I explore how variation in fungal partnerships, including associations with saprotrophic fungi, relates to orchid nutrition, ecology, and distribution.</p>
+            </div>
+            <img class="research-topic-photo" src="images/triphora1.JPEG" alt="Triphora trianthophoros" loading="lazy" decoding="async" />
+          </div>
         </section>
 
         <section id="plastome-evolution" class="research-topic">
           <header class="major"><h2>Plastome Evolution in Mycoheterotrophic Plants</h2></header>
-          <p>The evolution of heterotrophic nutrition can have far-reaching consequences for the plastid genome. My research has examined patterns of plastome evolution and gene loss among orchids with different trophic strategies, especially within Vanilloideae, a lineage that includes both photosynthetic and mycoheterotrophic species.</p>
-          <p>Using organellar genome assembly, sequence analysis, and phylogenetic approaches, I am interested in how reductions in photosynthetic dependence relate to changes in plastid gene content and genome structure.</p>
+          <div class="research-topic-body">
+            <div class="research-topic-copy">
+              <p>The evolution of heterotrophic nutrition can have far-reaching consequences for the plastid genome. My research has examined patterns of plastome evolution and gene loss among orchids with different trophic strategies, especially within Vanilloideae, a lineage that includes both photosynthetic and mycoheterotrophic species.</p>
+              <p>Using organellar genome assembly, sequence analysis, and phylogenetic approaches, I am interested in how reductions in photosynthetic dependence relate to changes in plastid gene content and genome structure.</p>
+            </div>
+            <img class="research-topic-photo" src="images/Vanilla1.JPEG" alt="Vanilla orchid" loading="lazy" decoding="async" />
+          </div>
         </section>
 
         <section id="bryophytes" class="research-topic">
           <header class="major"><h2>Bryophyte Diversity, Floristics, and Biogeography</h2></header>
-          <p>My interests in bryophytes center on their diversity and distribution, particularly in eastern North America. I enjoy the process of working out a regional flora: collecting in the field, examining herbarium specimens, identifying difficult material, and piecing together historical and contemporary records to understand where species occur.</p>
-          <p>I've worked with mosses and liverworts in the Great Lakes region and the southeastern United States, with a particular interest in floristic patterns and endemism in the North American Coastal Plain. Much of this work draws on natural history collections, both to document species that have received relatively little attention and to improve our understanding of their distributions. It has also included documenting the liverwort <i>Plagiochasma crenulatum</i> in Florida.</p>
+          <div class="research-topic-body">
+            <div class="research-topic-copy">
+              <p>My interests in bryophytes center on their diversity and distribution, particularly in eastern North America. I enjoy the process of working out a regional flora: collecting in the field, examining herbarium specimens, identifying difficult material, and piecing together historical and contemporary records to understand where species occur.</p>
+              <p>I've worked with mosses and liverworts in the Great Lakes region and the southeastern United States, with a particular interest in floristic patterns and endemism in the North American Coastal Plain. Much of this work draws on natural history collections, both to document species that have received relatively little attention and to improve our understanding of their distributions. It has also included documenting the liverwort <i>Plagiochasma crenulatum</i> in Florida.</p>
+            </div>
+            <img class="research-topic-photo" src="images/liverworts.JPEG" alt="Liverworts" loading="lazy" decoding="async" />
+          </div>
         </section>
 
         <section id="alpine-ecology" class="research-topic">
-          <header class="major"><h2>Alpine Plant Ecology and Elevational Gradients</h2></header>
-          <p>On Mount Washington, New Hampshire, I provided phylogenetics support for a collaborative project investigating how woody plant communities and functional traits change along an elevational gradient. The broader research team examined plant diversity, leaf habit, functional and phylogenetic community structure, and foliar chemistry, from lower-elevation forests toward alpine environments.</p>
-          <p>Related field experience includes population and demographic surveys of rare Arctic- and alpine-disjunct plants on Isle Royale, Michigan. This work brought together field identification, quantitative measurements, and long-term botanical records.</p>
+          <header class="major"><h2>Alpine-Arctic Plant Diversity</h2></header>
+          <div class="research-topic-body">
+            <div class="research-topic-copy">
+              <p>On Mount Washington, New Hampshire, I provided phylogenetics support for a collaborative project investigating how woody plant communities and functional traits change along an elevational gradient. The broader research team examined plant diversity, leaf habit, functional and phylogenetic community structure, and foliar chemistry, from lower-elevation forests toward alpine environments.</p>
+              <p>Related field experience includes population and demographic surveys of rare Arctic- and alpine-disjunct plants on Isle Royale, Michigan. This work brought together field identification, quantitative measurements, and long-term botanical records.</p>
+            </div>
+            <img class="research-topic-photo" src="images/gallery/Dryas ajanensis (Rosaceae) - Yukon-Koyukuk Borough, Alaska, USA - July 2022.JPEG" alt="Dryas ajanensis (Rosaceae), Alaska, July 2022" loading="lazy" decoding="async" />
+          </div>
+        </section>
+
+        <section id="peatland-ecology" class="research-topic">
+          <header class="major"><h2>Peatland Ecology</h2></header>
+          <div class="research-topic-body">
+            <div class="research-topic-copy">
+              <p>My work on peatland ecology has been part of <em>Students and Water in Wisconsin’s Peatland Plant Communities</em>, a collaborative project led by principal investigators Mary Ann Feist (UW–Madison) and Keir Wefferling (UW–Green Bay). Working with students at sites around Wisconsin, we conducted plant community surveys, collected herbarium specimens, measured water quality, and inventoried the diversity of bryophytes, sedges, and woody plants.</p>
+              <p>Peatlands are remarkable ecosystems, both for their distinctive plant communities and for the roles they play in storing carbon, regulating water, and providing habitat for many specialized species. Our work draws on field surveys and natural history collections to better understand Wisconsin’s peatland flora, while involving students in research that can inform the conservation and stewardship of these important ecosystems. <a href="https://freshwater.wisconsin.edu/wisconsins-peatlands/" target="_blank" rel="noopener noreferrer">Read more about the project</a>.</p>
+            </div>
+            <img class="research-topic-photo" src="images/peatmoss.JPEG" alt="Peat moss" loading="lazy" decoding="async" />
+          </div>
+        </section>
+
+        <section id="paleobotany" class="research-topic">
+          <header class="major"><h2>Paleobotany and Early Flowering Plants</h2></header>
+          <div class="research-topic-body">
+            <div class="research-topic-copy">
+              <p>My undergraduate research at the Florida Museum of Natural History introduced me to fossil plants and the early evolution of flowering plants. Working with paleobotanical collections, I used specimen imaging and microscopy, including X-ray microtomography, to investigate fossil plant morphology.</p>
+              <p>This work contributed to the description of <a href="https://en.wikipedia.org/wiki/Dakotanthus" target="_blank" rel="noopener noreferrer"><i>Dakotanthus</i></a>, an early eudicot flower and fruit from the Cretaceous Dakota Formation of Kansas and Nebraska. The findings were published with collaborators in <a href="https://doi.org/10.2478/acpa-2018-0006" target="_blank" rel="noopener noreferrer"><i>Acta Palaeobotanica</i> (2018)</a>.</p>
+            </div>
+            <img class="research-topic-photo" src="images/IMG_4454.JPEG" alt="Dakotanthus fossil" loading="lazy" decoding="async" />
+          </div>
         </section>
 
         <section id="floristics-collections" class="research-topic">
@@ -152,14 +218,6 @@
           <p>Natural history collections and field observations are fundamental to much of my work. At the Wisconsin State Herbarium, I contributed to vascular plant and bryophyte collections, floristic surveys, and treatments for the <i>Wisconsin Flora</i>.</p>
           <p>I'm particularly interested in combining physical specimens with digitized herbarium records and community-contributed biodiversity observations, including iNaturalist and other public data resources. These sources can help document plant distributions, revisit historical records, identify gaps in botanical collecting, and make floristic information more useful for research and education.</p>
         </section>
-
-        <section id="paleobotany" class="research-topic">
-          <header class="major"><h2>Paleobotany and Early Flowering Plants</h2></header>
-          <p>My undergraduate research at the Florida Museum of Natural History introduced me to fossil plants and the early evolution of flowering plants. Working with paleobotanical collections, I used specimen imaging and microscopy, including X-ray microtomography, to investigate fossil plant morphology.</p>
-          <p>This work contributed to the description of <a href="https://en.wikipedia.org/wiki/Dakotanthus" target="_blank" rel="noopener noreferrer"><i>Dakotanthus</i></a>, an early eudicot flower and fruit from the Cretaceous Dakota Formation of Kansas and Nebraska. The findings were published with collaborators in <a href="https://doi.org/10.2478/acpa-2018-0006" target="_blank" rel="noopener noreferrer"><i>Acta Palaeobotanica</i> (2018)</a>.</p>
-        </section>
-
-
 
         <!-- Conference presentations and sessions: verified against 2026 CV. -->
         <section id="presentations">
@@ -211,8 +269,8 @@
             <li><a href="research.html">Research and Publications</a></li>
             <li><a href="teaching.html">Teaching and Mentoring</a></li>
             <li><a href="science-communication.html">Science Communication</a></li>
-            <li><a href="service.html">Service and Outreach</a></li>
             <li><a href="collections.html">Collections and Fieldwork</a></li>
+            <li><a href="service.html">Service and Outreach</a></li>
             <li><a href="gallery.html">Gallery</a></li>
           </ul>
         </nav>

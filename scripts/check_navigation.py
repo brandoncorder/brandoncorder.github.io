@@ -32,8 +32,8 @@ EXPECTED = [
     ("research.html", "Research and Publications"),
     ("teaching.html", "Teaching and Mentoring"),
     ("science-communication.html", "Science Communication"),
-    ("service.html", "Service and Outreach"),
     ("collections.html", "Collections and Fieldwork"),
+    ("service.html", "Service and Outreach"),
     ("gallery.html", "Gallery"),
 ]
 CONTACTS = ("mailto:bdcorder@ncsu.edu",)
@@ -291,7 +291,7 @@ def audit() -> list[str]:
                                 homepage.index('<section id="science-communication">')]
     if research_home.count('>My Research</a>') != 1 or '>My Research</a>' in publications_home:
         failures.append("My Research button must be in the Research introduction")
-    if homepage.count('class="research-tile-image"') != 5:
+    if homepage.count('class="research-tile-image"') != 6:
         failures.append("Research tiles should use image elements")
     if ('src="images/IMG_4454.JPEG"' not in research_home or 'href="research.html#paleobotany"' not in research_home
             or 'id="paleobotany"' not in research or not (ROOT / "images/IMG_4454.JPEG").is_file()):
@@ -299,8 +299,33 @@ def audit() -> list[str]:
     for page_name in ("teaching.html", "science-communication.html", "service.html", "fieldwork.html", "collections.html", "gallery.html"):
         if '<header id="header">' in (ROOT / page_name).read_text(encoding="utf-8"):
             failures.append(f"{page_name}: redundant page masthead remains")
-    if 'src="images/roots-display.jpg"' not in homepage:
-        failures.append("Roots tile must use the converted JPEG")
+    if 'href="research.html#fungal-metabarcoding"' in research_home:
+        failures.append("Fungal metabarcoding should remain in Research, not as a homepage tile")
+    research_topics = ("orchid-fungal-relationships", "plastome-evolution", "bryophytes", "alpine-ecology", "peatland-ecology", "paleobotany", "floristics-collections")
+    topic_menu = re.search(r'<nav class="research-topic-grid"[^>]*>(.*?)</nav>', research, re.DOTALL)
+    if not topic_menu or tuple(re.findall(r'href="#([^"]+)"', topic_menu.group(1))) != research_topics:
+        failures.append("Research Areas buttons missing or out of order")
+    if tuple(re.findall(r'<section id="([^"]+)" class="research-topic">', research)) != research_topics:
+        failures.append("Research topic sections missing or out of order")
+    topic_photos = {
+        "orchid-fungal-relationships": "images/triphora1.JPEG",
+        "plastome-evolution": "images/Vanilla1.JPEG",
+        "bryophytes": "images/liverworts.JPEG",
+        "alpine-ecology": "images/gallery/Dryas ajanensis (Rosaceae) - Yukon-Koyukuk Borough, Alaska, USA - July 2022.JPEG",
+        "peatland-ecology": "images/peatmoss.JPEG",
+        "paleobotany": "images/IMG_4454.JPEG",
+    }
+    for topic_id, image_path in topic_photos.items():
+        tile = re.search(r'<a href="research.html#' + re.escape(topic_id) + r'" class="research-entry">(.*?)</a>', research_home, re.DOTALL)
+        section = re.search(r'<section id="' + re.escape(topic_id) + r'" class="research-topic">(.*?)</section>', research, re.DOTALL)
+        if not tile or f'src="{image_path}"' not in tile.group(1) or not section or f'src="{image_path}"' not in section.group(1) or not (ROOT / image_path).is_file():
+            failures.append(f"Missing matching research tile, photo or section: {topic_id}")
+    floristics = re.search(r'<section id="floristics-collections" class="research-topic">(.*?)</section>', research, re.DOTALL)
+    if not floristics or '<img' in floristics.group(1):
+        failures.append("Floristics must remain the final text-only research area")
+    for phrase in ("Students and Water in Wisconsin’s Peatland Plant Communities", "Mary Ann Feist (UW–Madison)", "Keir Wefferling (UW–Green Bay)", "water quality", "bryophytes, sedges, and woody plants"):
+        if phrase not in research:
+            failures.append(f"Peatland research detail missing: {phrase}")
     if not (ROOT / "images/roots-display.jpg").is_file():
         failures.append("Converted research image missing")
     elif (ROOT / "images/roots-display.jpg").read_bytes()[:3] != bytes.fromhex("ffd8ff"):
