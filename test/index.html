@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>iNaturalist map lab | Brandon D. Corder</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.css">
+<style>
+:root{color-scheme:light dark;--bg:#f7f8f6;--panel:#fff;--text:#25332d;--muted:#59675f;--line:#d7dfd8;--accent:#315d48;--active:#e2ece5;--map:#e8edef}
+@media(prefers-color-scheme:dark){:root{--bg:#17201d;--panel:#202c27;--text:#e2eae4;--muted:#aebdb4;--line:#405048;--accent:#a9d2b5;--active:#334b3d;--map:#263337}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,sans-serif}main{max-width:1200px;margin:auto;padding:28px 24px 48px}a{color:var(--accent)}h1{font:600 clamp(29px,4vw,42px)/1.2 Georgia,serif;margin:12px 0}h2{font-size:20px;margin:0 0 8px}p{margin:0 0 12px}.muted,small{color:var(--muted)}.eyebrow{text-transform:uppercase;letter-spacing:.13em;font-size:11px;font-weight:700;color:var(--muted)}.tabs,.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.tabs{margin:24px 0 16px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}.controls{margin:12px 0}.controls label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:650}button,select{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:8px 12px;min-height:40px}button{cursor:pointer}button[aria-pressed=true]{background:var(--active);border-color:var(--accent);font-weight:650}button:disabled{opacity:.55;cursor:wait}button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.map{width:100%;height:clamp(360px,63vh,690px);background:var(--map);border:1px solid var(--line);border-radius:6px;overflow:hidden}.map iframe{width:100%;height:100%;border:0}.status{min-height:24px;margin:8px 0;font-size:13px;color:var(--muted)}.sources{margin-top:20px;font-size:13px}.legend{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:9px;font-size:12px}.ramp{width:100px;height:9px;border-radius:3px;background:linear-gradient(90deg,#e1edc4,#8cb66d,#e7a64d,#bd532e,#762f28)}[hidden]{display:none!important}.leaflet-container{font:12px/1.4 system-ui,sans-serif}.leaflet-tile-pane .muted-base{filter:grayscale(92%) contrast(.92)}.leaflet-control-attribution,.maplibregl-ctrl-attrib{font-size:10px;color:#28332d}.leaflet-control-attribution a,.maplibregl-ctrl-attrib a{color:#234e70}.maplibregl-popup-content{color:#26352c}.maplibregl-popup-content a{color:#315d48}table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;vertical-align:top;padding:9px;border-bottom:1px solid var(--line)}@media(max-width:550px){main{padding:16px 10px 28px}.panel{padding:12px}.tabs button{flex:1 1 100%}.controls label{flex:1 1 42%;min-width:120px}.controls select{width:100%}}
+</style>
+</head>
+<body>
+<main>
+<a href="/">← Back to main website</a>
+<p class="eyebrow">Experimental page · not in site navigation</p>
+<h1>iNaturalist map lab</h1>
+<p class="muted">Three ways to explore Brandon Corder's public iNaturalist observations. Compare the original Stirfry tool with a restrained raster map and a vector atlas, then try density, points and clusters.</p>
+<div class="controls">
+<label>Taxonomic group<select id="taxon"><option value="">All organisms</option><option value="47126">Plants</option><option value="47217">Orchids</option><option value="311249">Mosses (Bryophyta)</option><option value="47170">Fungi</option><option value="1">Animals</option></select></label>
+<label>Observation quality<select id="quality"><option value="">All quality grades</option><option value="research">Research grade</option><option value="needs_id">Needs ID</option></select></label>
+<label>Observation period<select id="period"><option value="">All years</option><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option><option value="2020:2026">2020–2026</option></select></label>
+</div>
+<div class="tabs" role="group" aria-label="Map implementation">
+<button data-panel="atlas" aria-pressed="true">01 · Vector atlas</button>
+<button data-panel="leaf" aria-pressed="false">02 · Leaflet / Stirfry-style</button>
+<button data-panel="original" aria-pressed="false">03 · Original Stirfry</button>
+</div>
+
+<section id="atlas" class="panel">
+<h2>01 · Vector atlas</h2>
+<p class="muted">MapLibre GL JS + OpenFreeMap. Live iNaturalist tiles show the full matching mappable dataset; the optional local rendering modes demonstrate the approach used by <a href="https://github.com/knmurphy/natura-map">Natura Map</a>.</p>
+<div class="controls">
+<label>Basemap<select id="style"><option value="positron">Positron — minimal gray</option><option value="liberty">Liberty — geographic detail</option><option value="dark">Dark — muted charcoal</option></select></label>
+<label>Visualization<select id="atlas-mode"><optgroup label="Live · all matching map records"><option value="heatmap">Heatmap</option><option value="colored_heatmap">Colored density</option><option value="grid">Density grid</option><option value="points">Observation points</option></optgroup><optgroup label="Local · limited sample"><option value="sample-heat">Custom earth-tone heatmap</option><option value="sample-cluster">Numbered clusters</option><option value="sample-points">Clickable points</option></optgroup></select></label>
+<label>Overlay opacity<select id="atlas-opacity"><option value=".8">80%</option><option value=".55">55%</option><option value="1">100%</option></select></label>
+<button id="atlas-reset">Reset view</button>
+<button id="sample-load" hidden>Load newest 600 in view</button>
+</div>
+<div id="atlas-status" class="status" role="status">Loading vector basemap…</div>
+<div class="map" id="atlas-map" aria-label="Interactive vector map"></div>
+<div id="atlas-legend" class="legend"><span>iNaturalist live observation intensity; not species richness.</span></div>
+<p class="sources">Built with <a href="https://github.com/maplibre/maplibre-gl-js">MapLibre GL JS</a> and <a href="https://openfreemap.org/">OpenFreeMap</a>. Custom rendering is a small independent implementation inspired by <a href="https://github.com/knmurphy/natura-map">Natura Map (MIT)</a>, not a fork or complete port.</p>
+</section>
+
+<section id="leaf" class="panel" hidden>
+<h2>02 · Leaflet / Stirfry-style</h2>
+<p class="muted">The same live iNaturalist tile approach used by Stirfry, with a grayscale geographic basemap instead of the original styling. Switch to standard geographic colors if preferred.</p>
+<div class="controls">
+<label>Basemap<select id="leaf-style"><option value="gray">Muted grayscale</option><option value="standard">Standard OpenStreetMap</option></select></label>
+<label>Visualization<select id="leaf-mode"><option value="heatmap">Heatmap</option><option value="colored_heatmap">Colored density</option><option value="grid">Density grid</option><option value="points">Observation points</option></select></label>
+<label>Overlay opacity<select id="leaf-opacity"><option value=".8">80%</option><option value=".55">55%</option><option value="1">100%</option></select></label>
+<button id="leaf-reset">Reset view</button>
+</div>
+<div id="leaf-status" class="status" role="status">Live iNaturalist observation tiles.</div>
+<div class="map" id="leaf-map" aria-label="Interactive Leaflet map"></div>
+<p class="sources">Built with <a href="https://github.com/Leaflet/Leaflet">Leaflet</a>, <a href="https://www.openstreetmap.org/">OpenStreetMap</a> and the <a href="https://api.inaturalist.org/v1/docs/">iNaturalist API</a>. Independently implemented using the tile technique documented in <a href="https://github.com/jumear/stirfry">Stirfry</a>.</p>
+</section>
+
+<section id="original" class="panel" hidden>
+<h2>03 · Original Stirfry</h2>
+<p class="muted">The actual upstream tool, with your username and the selected filters supplied in its URL. Its own map controls remain available. If embedding is blocked by the upstream site, open it in a separate tab.</p>
+<div class="controls">
+<label>Starting view<select id="stir-mode"><option value="heatmap">Heatmap</option><option value="">Default observations</option></select></label>
+<button id="stir-load">Load original tool</button>
+<a id="stir-link" target="_blank" rel="noopener">Open original Stirfry ↗</a>
+</div>
+<div class="map" id="stir-frame" aria-label="Original Stirfry map"><p style="padding:18px">Select Load original tool to display the external project.</p></div>
+<p class="sources">Original project: <a href="https://github.com/jumear/stirfry">jumear/stirfry</a>. No fork or modifications to the upstream project.</p>
+</section>
+
+<section class="sources">
+<h2>What to compare</h2>
+<table><thead><tr><th>Implementation</th><th>Coverage</th><th>Trade-off</th></tr></thead><tbody>
+<tr><td>Vector atlas</td><td>Live tiles; optional sample</td><td>Minimal labels, scalable styles, custom clusters and heatmaps; requires WebGL.</td></tr>
+<tr><td>Leaflet</td><td>Live tiles</td><td>Simple, fast, no WebGL requirement; less control over individual observations.</td></tr>
+<tr><td>Stirfry</td><td>Live tiles and upstream tools</td><td>Most existing exploration features; limited integration and control of appearance.</td></tr>
+</tbody></table>
+<p style="margin-top:12px">Only public map coordinates are used. Obscured locations may be approximate. The sample modes are limited to the newest 600 matching observations in the chosen viewport, not a representative sample or a complete density map. No records are stored on this site. Counts and patterns reflect observation effort, not species abundance.</p>
+<p><a href="https://www.inaturalist.org/people/brandoncorder">iNaturalist profile</a> · <a href="https://www.inaturalist.org/observations?user_id=brandoncorder&amp;verifiable=any&amp;subview=map">iNaturalist Explore</a></p>
+</section>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.js"></script>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const api='https://api.inaturalist.org/v1/';
+const attribution='<a href="https://www.inaturalist.org/">iNaturalist contributors</a>';
+const initial={center:[-90,35],zoom:2.5};
+const empty=()=>({type:'FeatureCollection',features:[]});
+let atlas=null,leaf=null,leafBase=null,leafLayer=null,active='atlas',atlasReady=false;
+let sample=empty(),sampleMessage='',generation=0,sampling=false,stirLoaded=false;
+let leafError=false,atlasError=false;
+function filters(){
+ const p=new URLSearchParams({user_id:'brandoncorder',verifiable:'any'});
+ if($('taxon').value)p.set('taxon_id',$('taxon').value);
+ if($('quality').value)p.set('quality_grade',$('quality').value);
+ const year=$('period').value;
+ if(year){const parts=year.split(':');p.set('d1',parts[0]+'-01-01');p.set('d2',(parts[1]||parts[0])+'-12-31');}
+ return p;
+}
+function tile(mode){return api+mode+'/{z}/{x}/{y}.png?'+filters().toString();}
+function status(id,msg){$(id).textContent=msg;}
+function isSample(){return $('atlas-mode').value.startsWith('sample-');}
+function styleUrl(){return 'https://tiles.openfreemap.org/styles/'+$('style').value;}
+function initAtlas(){
+ if(atlas)return;
+ if(!window.maplibregl||(typeof maplibregl.supported==='function'&&!maplibregl.supported())){status('atlas-status','WebGL unavailable. Try option 02, Leaflet.');return;}
+ try{
+ atlas=new maplibregl.Map({container:'atlas-map',style:styleUrl(),center:initial.center,zoom:initial.zoom,maxZoom:19,renderWorldCopies:false,attributionControl:true});
+ atlas.addControl(new maplibregl.NavigationControl(),'top-right');
+ atlas.on('style.load',()=>{atlasReady=true;renderAtlas();});
+ atlas.on('error',()=>{if(!atlasError){atlasError=true;status('atlas-status','A map resource failed to load. Try a different basemap or the Leaflet alternative.');}});
+ atlas.on('click',e=>{
+   if(!atlasReady||$('atlas-mode').value!=='sample-points'||!atlas.getLayer('sample-points'))return;
+   const f=atlas.queryRenderedFeatures(e.point,{layers:['sample-points']})[0];
+   if(!f)return;
+   const wrap=document.createElement('div'),a=document.createElement('a');
+   a.textContent=f.properties.name||'Observation';a.href='https://www.inaturalist.org/observations/'+encodeURIComponent(f.properties.id);
+   a.target='_blank';a.rel='noopener';wrap.append(a);
+   if(f.properties.date){const d=document.createElement('div');d.textContent=f.properties.date;wrap.append(d);}
+   new maplibregl.Popup().setLngLat(e.lngLat).setDOMContent(wrap).addTo(atlas);
+ });
+ }catch(err){status('atlas-status','Could not start vector map. Try Leaflet.');}
+}
+function removeAtlasOverlay(){
+ ['live-overlay','sample-heat','sample-clusters','sample-count','sample-unclustered','sample-points'].forEach(id=>{if(atlas.getLayer(id))atlas.removeLayer(id);});
+ ['live-observations','sample-observations','sample-grouped'].forEach(id=>{if(atlas.getSource(id))atlas.removeSource(id);});
+}
+function renderAtlas(){
+ if(!atlas||!atlasReady||!atlas.getStyle())return;
+ removeAtlasOverlay();
+ const mode=$('atlas-mode').value,opacity=Number($('atlas-opacity').value),sampleMode=isSample();
+ $('sample-load').hidden=!sampleMode;
+ $('atlas-legend').replaceChildren();
+ if(sampleMode){
+   if(mode==='sample-heat'){const ramp=document.createElement('span');ramp.className='ramp';$('atlas-legend').append(ramp);}
+   $('atlas-legend').append(document.createTextNode('Limited sample only · '+sample.features.length.toLocaleString()+' public-coordinate records'));
+   atlas.addSource('sample-observations',{type:'geojson',data:sample,attribution:attribution});
+   if(mode==='sample-heat'){
+     atlas.addLayer({id:'sample-heat',type:'heatmap',source:'sample-observations',paint:{'heatmap-radius':['interpolate',['linear'],['zoom'],0,8,8,24,16,42],'heatmap-intensity':1.1,'heatmap-opacity':opacity,'heatmap-color':['interpolate',['linear'],['heatmap-density'],0,'rgba(0,0,0,0)',.15,'#e1edc4',.35,'#8cb66d',.55,'#e7a64d',.8,'#bd532e',1,'#762f28']}});
+   }else if(mode==='sample-cluster'){
+     atlas.addSource('sample-grouped',{type:'geojson',data:sample,cluster:true,clusterRadius:42,clusterMaxZoom:15,attribution:attribution});
+     atlas.addLayer({id:'sample-clusters',type:'circle',source:'sample-grouped',filter:['has','point_count'],paint:{'circle-color':'#315d48','circle-radius':['step',['get','point_count'],13,20,18,100,23],'circle-opacity':opacity,'circle-stroke-color':'#ffffff','circle-stroke-width':1}});
+     atlas.addLayer({id:'sample-count',type:'symbol',source:'sample-grouped',filter:['has','point_count'],layout:{'text-field':['get','point_count_abbreviated'],'text-size':11,'text-font':['Noto Sans Regular']},paint:{'text-color':'#ffffff'}});
+     atlas.addLayer({id:'sample-unclustered',type:'circle',source:'sample-grouped',filter:['!',['has','point_count']],paint:{'circle-color':'#497a58','circle-radius':4,'circle-opacity':opacity,'circle-stroke-width':1,'circle-stroke-color':'#fff'}});
+   }else{
+     atlas.addLayer({id:'sample-points',type:'circle',source:'sample-observations',paint:{'circle-color':'#315d48','circle-radius':['interpolate',['linear'],['zoom'],2,3,12,6],'circle-opacity':opacity,'circle-stroke-width':1,'circle-stroke-color':'#fff'}});
+   }
+   status('atlas-status',sampleMessage||'Choose a region and click Load newest 600 in view. Only public coordinates are used.');
+ }else{
+   atlas.addSource('live-observations',{type:'raster',tiles:[tile(mode)],tileSize:256,maxzoom:19,attribution:attribution});
+   const label=atlas.getStyle().layers.find(l=>l.type==='symbol'&&l.layout&&l.layout['text-field']);
+   atlas.addLayer({id:'live-overlay',type:'raster',source:'live-observations',paint:{'raster-opacity':opacity}},label?label.id:undefined);
+   $('atlas-legend').append(document.createTextNode('Live observation intensity · all matching mappable records · iNaturalist'));
+   status('atlas-status','Live iNaturalist tiles; zoom or change filters to explore.');
+ }
+}
+function clearSample(){
+ generation++;sample=empty();sampleMessage='';
+}
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function loadSample(){
+ if(!atlas||!atlasReady||!isSample()||sampling)return;
+ const bounds=atlas.getBounds(),p=filters();
+ const w=bounds.getWest(),e=bounds.getEast(),s=Math.max(-90,bounds.getSouth()),n=Math.min(90,bounds.getNorth());
+ let scope='current viewport';
+ if(w>=-180&&e<=180&&e>w&&e-w<359){p.set('swlng',String(w));p.set('nelng',String(e));p.set('swlat',String(s));p.set('nelat',String(n));}
+ else{scope='worldwide (viewport crosses the world edge)';}
+ p.set('geo','true');p.set('per_page','200');p.set('order_by','id');p.set('order','desc');
+ clearSample();const job=generation;sampling=true;$('sample-load').disabled=true;
+ const features=[];let last=Infinity,raw=0,done=false;const seen=new Set();
+ status('atlas-status','Loading newest matching observations…');
+ try{
+ for(let page=0;page<3&&!done;page++){
+   if(page)await sleep(1100);
+   if(job!==generation)return;
+   let response=await fetch(api+'observations?'+p.toString());
+   if(response.status===429){await sleep(3000);if(job!==generation)return;response=await fetch(api+'observations?'+p.toString());}
+   if(!response.ok)throw new Error('iNaturalist returned HTTP '+response.status);
+   const data=await response.json(),rows=Array.isArray(data.results)?data.results:[];
+   if(job!==generation)return;
+   raw+=rows.length;
+   for(const r of rows){
+     if(seen.has(r.id))continue;seen.add(r.id);
+     // Never use private_location, private_geojson or authenticated data.
+     const c=r.geojson&&r.geojson.coordinates;
+     if(r.geoprivacy==='private'||r.taxon_geoprivacy==='private'||!Array.isArray(c)||c.length!==2||!c.every(Number.isFinite)||Math.abs(c[0])>180||Math.abs(c[1])>90)continue;
+     features.push({type:'Feature',geometry:{type:'Point',coordinates:[c[0],c[1]]},properties:{id:r.id,name:r.taxon?r.taxon.name:(r.species_guess||'Unidentified'),date:r.observed_on||''}});
+   }
+   if(rows.length<200){done=true;break;}
+   const next=Math.min(...rows.map(r=>Number(r.id)));
+   if(!Number.isFinite(next)||next>=last)break;
+   last=next;p.set('id_below',String(next));
+ }
+ if(job!==generation)return;
+ sample={type:'FeatureCollection',features};
+ sampleMessage=features.length.toLocaleString()+' public-coordinate records from '+raw.toLocaleString()+' newest matching records · '+scope+'. Pan or zoom and reload to change the sample.';
+ renderAtlas();
+ }catch(err){if(job===generation){sampleMessage='Could not load sample: '+err.message+'. Try again or select a live tile view.';renderAtlas();}}
+ finally{sampling=false;$('sample-load').disabled=false;}
+}
+function initLeaf(){
+ if(leaf)return;
+ if(!window.L){status('leaf-status','Leaflet could not load. Try the original Stirfry tool.');return;}
+ leaf=L.map('leaf-map',{worldCopyJump:true,maxZoom:19}).setView([initial.center[1],initial.center[0]],3);
+ refreshLeaf();
+}
+function refreshLeaf(){
+ if(!leaf)return;
+ if(leafBase)leaf.removeLayer(leafBase);
+ if(leafLayer)leaf.removeLayer(leafLayer);
+ leafBase=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',className:$('leaf-style').value==='gray'?'muted-base':''}).addTo(leaf);
+ leafLayer=L.tileLayer(tile($('leaf-mode').value),{maxZoom:19,opacity:Number($('leaf-opacity').value),attribution:attribution}).addTo(leaf);
+ leafError=false;status('leaf-status','Live iNaturalist observation tiles.');
+ const error=()=>{if(!leafError){leafError=true;status('leaf-status','Some tiles failed to load. Try zooming, changing filters, or the other map.');}};
+ leafLayer.on('tileerror',error);leafBase.on('tileerror',error);
+}
+function stirUrl(){
+ const p=filters();if($('stir-mode').value)p.set('view',$('stir-mode').value);
+ return 'https://jumear.github.io/stirfry/iNat_map.html?'+p.toString();
+}
+function refreshStir(load){
+ $('stir-link').href=stirUrl();
+ if(load){
+   const iframe=document.createElement('iframe');iframe.title='Original Stirfry iNaturalist map';iframe.src=stirUrl();iframe.loading='lazy';
+   $('stir-frame').replaceChildren(iframe);stirLoaded=true;
+ }
+}
+function selectPanel(name){
+ active=name;
+ document.querySelectorAll('[data-panel]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.panel===name)));
+ ['atlas','leaf','original'].forEach(id=>{$(id).hidden=id!==name;});
+ if(name==='atlas'){initAtlas();if(atlas){atlas.resize();if(atlasReady)renderAtlas();}}
+ if(name==='leaf'){initLeaf();if(leaf){leaf.invalidateSize();refreshLeaf();}}
+ if(name==='original')refreshStir(stirLoaded);
+}
+document.querySelectorAll('[data-panel]').forEach(b=>b.addEventListener('click',()=>selectPanel(b.dataset.panel)));
+ ['taxon','quality','period'].forEach(id=>$(id).addEventListener('change',()=>{
+ clearSample();if(active==='atlas')renderAtlas();if(active==='leaf')refreshLeaf();refreshStir(active==='original'&&stirLoaded);
+ }));
+ $('style').addEventListener('change',()=>{if(atlas){atlasReady=false;atlasError=false;status('atlas-status','Loading basemap…');atlas.setStyle(styleUrl(),{diff:false});}});
+ $('atlas-mode').addEventListener('change',()=>{if(!isSample()&&sampling)clearSample();renderAtlas();});
+ $('atlas-opacity').addEventListener('change',renderAtlas);
+ $('atlas-reset').addEventListener('click',()=>{if(atlas)atlas.jumpTo(initial);});
+ $('sample-load').addEventListener('click',loadSample);
+ $('leaf-style').addEventListener('change',refreshLeaf);
+ $('leaf-mode').addEventListener('change',refreshLeaf);
+ $('leaf-opacity').addEventListener('change',()=>{if(leafLayer)leafLayer.setOpacity(Number($('leaf-opacity').value));});
+ $('leaf-reset').addEventListener('click',()=>{if(leaf)leaf.setView([initial.center[1],initial.center[0]],3);});
+ $('stir-mode').addEventListener('change',()=>refreshStir(stirLoaded));
+ $('stir-load').addEventListener('click',()=>refreshStir(true));
+ refreshStir(false);selectPanel('atlas');
+})();
+</script>
+</body>
+</html>
