@@ -275,8 +275,10 @@ def audit() -> list[str]:
         failures.append("Fall 2027 Plant Geography title or biogeography description missing")
     if '<h3>PB 495 — Plant Symbioses</h3>' not in teaching or teaching.count("Fall 2027") < 2:
         failures.append("Fall 2027 Plant Symbioses course missing")
-    if "One of the reasons I love botany is that it can transform the way we see our surroundings" not in homepage:
+    if "One of my favorite things about botany is how it changes the way we see the world around us." not in homepage:
         failures.append("Homepage teaching introduction missing")
+    if "Some of my main research projects include the evolution of mycoheterotrophy" not in homepage or "You can find more about my research, teaching, and fieldwork in the pages below." not in homepage:
+        failures.append("Shortened homepage introduction missing")
     if "Science communication has been something I've cared about since I was a student" in science:
         failures.append("Science Communication page should not repeat homepage intro")
     if "I am interested in the broad diversity of plant life" not in research or "alternative modes of carbon acquisition" not in research:
