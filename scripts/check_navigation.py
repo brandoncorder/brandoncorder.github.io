@@ -315,11 +315,20 @@ def audit() -> list[str]:
         "peatland-ecology": "images/peatmoss.JPEG",
         "paleobotany": "images/IMG_4454.JPEG",
     }
+    research_photo_overrides = {
+        "plastome-evolution": "images/gallery/Triphora trianthophoros forma rossii (Orchidaceae) - Dane County, Wisconsin - August 2025.JPG",
+        "bryophytes": "images/gallery/Diphyscium foliosum (Diphysciaceae) - Sevier County, Tennessee - April 2022.JPEG",
+    }
     for topic_id, image_path in topic_photos.items():
         tile = re.search(r'<a href="research.html#' + re.escape(topic_id) + r'" class="research-entry">(.*?)</a>', research_home, re.DOTALL)
         section = re.search(r'<section id="' + re.escape(topic_id) + r'" class="research-topic">(.*?)</section>', research, re.DOTALL)
-        if not tile or f'src="{image_path}"' not in tile.group(1) or not section or f'src="{image_path}"' not in section.group(1) or not (ROOT / image_path).is_file():
-            failures.append(f"Missing matching research tile, photo or section: {topic_id}")
+        research_image = research_photo_overrides.get(topic_id, image_path)
+        if (not tile or f'src="{image_path}"' not in tile.group(1)
+                or not section or f'src="{research_image}"' not in section.group(1)
+                or not (ROOT / image_path).is_file() or not (ROOT / research_image).is_file()):
+            failures.append(f"Missing research tile, photo or section: {topic_id}")
+    if research.count('class="research-topic-figure"') != 6:
+        failures.append("Research photograph layout missing")
     floristics = re.search(r'<section id="floristics-collections" class="research-topic">(.*?)</section>', research, re.DOTALL)
     if not floristics or '<img' in floristics.group(1):
         failures.append("Floristics must remain the final text-only research area")
