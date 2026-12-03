@@ -25,7 +25,18 @@
     html[data-theme="dark"] .collections-map .leaflet-popup-content .specimen-name,
     .collections-map .leaflet-popup-content .specimen-name,
     .collections-map .leaflet-tooltip .specimen-name { color: #000 !important; font-weight: 700; }
-    #collections-inat-status:empty { display: none; }
+    #collections-inat-status:empty, #collections-inat-hint[hidden] { display: none; }
+    .collections-map .leaflet-popup-content { color: #26332c; line-height: 1.45; }
+    .collections-map .leaflet-popup-content .record-title { color: #000 !important; font-size: 1.08em; font-weight: 700; display: block; margin-bottom: .45em; }
+    .collections-map .leaflet-popup-content .record-label { color: #26332c !important; font-weight: 600; }
+    .collections-map .leaflet-popup-content a.record-link { color: #235478 !important; text-decoration: underline; }
+    .collections-map .leaflet-popup-content .record-block + .record-block { border-top: 1px solid #d7ded9; padding-top: .7em; margin-top: .7em; }
+    .collections-map .leaflet-popup-content .record-heading { margin-bottom: .7em; font-weight: 600; }
+    .collections-portal-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .6em 1.2em; }
+    .collections-portal-controls .collections-legend { margin: 0; }
+    .collections-portal-controls .collections-legend label { padding: .3em 0; }
+    .collections-portal-controls .collections-legend input { accent-color: #556b2f; }
+    .collections-portal-controls .collections-legend input:focus-visible { outline: 2px solid #6b8e23; outline-offset: 3px; }
     .collections-map .leaflet-control-layers { background: #fff; color: #26332c; }
     .collections-map .leaflet-control-layers label { color: #26332c; }
     .collections-map-note { font-size: .85em; margin: .6em 0 1em; }
@@ -67,14 +78,17 @@
           </div>
           <div id="collections-inat-legend" class="collections-legend" role="group" aria-label="Taxonomic layers"></div>
           <div id="collections-inat-map" class="collections-map" aria-label="Interactive map of my public iNaturalist observations"></div>
+          <p id="collections-inat-hint" class="collections-map-note" hidden>Zoom in and click near an observation point to find its iNaturalist record.</p>
           <p id="collections-inat-status" class="collections-map-note" role="status"></p>
 
           <h2>Herbarium Collections</h2>
-          <p>This map shows publicly available Symbiota specimen records associated with my collector name. Switch between bryophyte records and all collections across the selected portals. Click any point to go to that record. NOTE: You may have to click "Refresh" and then wait a moment to retrieve all specimens.</p>
-          <div class="collections-map-controls" role="group" aria-label="Herbarium collection scope">
-            <button type="button" id="collections-sym-bryo" aria-pressed="true">BryophytePortal</button>
-            <button type="button" id="collections-sym-seinet" aria-pressed="false">SEINet</button>
-            <button type="button" id="collections-sym-lichen" aria-pressed="false">Lichen Portal</button>
+          <p>This map shows publicly available Symbiota specimen records associated with my collector name. Select one or more portals to display their specimens together. Click a point to see the specimen details and a link to the original record. NOTE: You may have to click "Refresh" and then wait a moment to retrieve all specimens.</p>
+          <div class="collections-map-controls collections-portal-controls" role="group" aria-label="Herbarium portals — select any combination">
+            <div class="collections-legend">
+              <label><input type="checkbox" id="collections-sym-bryo" checked /><span class="collections-swatch" style="background:#487e46" aria-hidden="true"></span><span>BryophytePortal</span></label>
+              <label><input type="checkbox" id="collections-sym-seinet" /><span class="collections-swatch" style="background:#2674a6" aria-hidden="true"></span><span>SEINet</span></label>
+              <label><input type="checkbox" id="collections-sym-lichen" /><span class="collections-swatch" style="background:#b28a26" aria-hidden="true"></span><span>Lichen Portal</span></label>
+            </div>
             <button type="button" id="collections-sym-reload">Refresh</button>
           </div>
           <div id="collections-sym-map" class="collections-map" aria-label="Interactive map of my public herbarium specimen records"></div>
@@ -150,7 +164,7 @@
   <script src="assets/js/util.js"></script>
   <script src="assets/js/main.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="assets/js/collections-maps.js?v=20261203b"></script>
+  <script src="assets/js/collections-maps.js?v=20261203c"></script>
   <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "bcc662c46893474db9f2ef7fd672d401"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
