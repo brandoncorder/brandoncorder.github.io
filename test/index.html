@@ -82,6 +82,40 @@
 <p style="margin-top:12px">Only public map coordinates are used. Obscured locations may be approximate. The sample modes are limited to the newest 600 matching observations in the chosen viewport, not a representative sample or a complete density map. No records are stored on this site. Counts and patterns reflect observation effort, not species abundance.</p>
 <p><a href="https://www.inaturalist.org/people/brandoncorder">iNaturalist profile</a> · <a href="https://www.inaturalist.org/observations?user_id=brandoncorder&amp;verifiable=any&amp;subview=map">iNaturalist Explore</a></p>
 </section>
+
+<section class="panel" id="specimen-experiments" style="margin-top:24px">
+<h2>Specimen and voucher mapping experiments</h2>
+<p class="muted">Compare three independent sources. These maps are prototypes, not a reconciled specimen catalog. Records can overlap across sources.</p>
+<div class="tabs" role="group" aria-label="Specimen data source">
+<button data-specimen="gbif" aria-pressed="true">GBIF specimens</button>
+<button data-specimen="voucher" aria-pressed="false">iNaturalist collector numbers</button>
+<button data-specimen="sym" aria-pressed="false">Symbiota bryophytes</button>
+</div>
+<div id="exp-gbif">
+<p>Live GBIF Occurrence API: preserved specimens searched by collector name variants and ORCID. Matching names are candidates, not verified identities.</p>
+<button id="gbif-load">Fetch GBIF specimens</button>
+<a href="https://www.gbif.org/occurrence/search?recorded_by=Brandon%20Corder&amp;basis_of_record=PRESERVED_SPECIMEN" target="_blank" rel="noopener">Search GBIF ↗</a>
+<p id="gbif-status" class="status" role="status">Click Fetch to query GBIF.</p>
+<div id="gbif-map" class="map" aria-label="GBIF specimen map"></div>
+</div>
+<div id="exp-voucher" hidden>
+<p>Live iNaturalist colored density restricted to observations carrying the Collector Number observation field. These are candidate vouchers, not necessarily accessioned specimens.</p>
+<div class="controls"><label>Visualization<select id="voucher-mode"><option value="colored_heatmap">Colored density</option><option value="grid">Density grid</option><option value="points">Observation points</option></select></label></div>
+<a href="https://www.inaturalist.org/observations?user_id=brandoncorder&amp;verifiable=any&amp;field:Collector%20Number=" target="_blank" rel="noopener">View matching observations ↗</a>
+<p id="voucher-status" class="status" role="status">Live tiles use the Collector Number field-existence filter.</p>
+<div id="voucher-map" class="map" aria-label="iNaturalist collector number observations"></div>
+</div>
+<div id="exp-sym" hidden>
+<p>Direct public Symbiota v2 API experiment using the Consortium of Bryophyte Herbaria. Searches the portal for the collector name and filters returned records to plausible aliases. If the portal blocks cross-origin access, import its public CSV export instead.</p>
+<div class="controls"><button id="sym-load">Fetch bryophyte specimens</button><a href="https://bryophyteportal.org/portal/collections/index.php" target="_blank" rel="noopener">Open Bryophyte Portal ↗</a></div>
+<label for="sym-csv">Optional public Symbiota CSV or tab-delimited occurrence export (processed in your browser only)</label>
+<input id="sym-csv" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values">
+<p id="sym-status" class="status" role="status">Search by collector Corder and export publicly available, non-sensitive records if direct fetching fails.</p>
+<div id="sym-map" class="map" aria-label="Symbiota specimen map"></div>
+</div>
+<p class="sources">All basemaps: OpenStreetMap. GBIF and Symbiota specimen points are approximate (rounded to 0.1°), not exact collection locations. Records without valid public coordinates or with explicit withheld information are omitted. No downloaded specimen data are stored on GitHub.</p>
+</section>
+
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.js"></script>
@@ -258,5 +292,8 @@ document.querySelectorAll('[data-panel]').forEach(b=>b.addEventListener('click',
  refreshStir(false);selectPanel('atlas');
 })();
 </script>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.5.3/papaparse.min.js"></script>
+<script src="specimen-maps.js"></script>
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "bcc662c46893474db9f2ef7fd672d401"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
